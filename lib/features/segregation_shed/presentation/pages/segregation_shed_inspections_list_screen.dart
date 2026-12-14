@@ -346,23 +346,23 @@ class _SegregationShedInspectionsListScreenState
                 ],
               ),
               actions: [
-                IconButton(
-                  tooltip: isTamil
-                      ? 'செயல்பாடுகள் பட்டியல்'
-                      : 'Shed Operations',
-                  icon: const Icon(
-                    Icons.warehouse_rounded,
-                    color: Colors.white,
-                  ),
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const SegregationShedListScreen(),
-                      ),
-                    );
-                  },
-                ),
+                // IconButton(
+                //   tooltip: isTamil
+                //       ? 'செயல்பாடுகள் பட்டியல்'
+                //       : 'Shed Operations',
+                //   icon: const Icon(
+                //     Icons.warehouse_rounded,
+                //     color: Colors.white,
+                //   ),
+                //   onPressed: () {
+                //     Navigator.pushReplacement(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (_) => const SegregationShedListScreen(),
+                //       ),
+                //     );
+                //   },
+                // ),
                 IconButton(
                   tooltip: isTamil ? 'வடிகட்டி' : 'Filter',
                   icon: Icon(

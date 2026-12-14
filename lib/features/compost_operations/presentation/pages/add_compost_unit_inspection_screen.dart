@@ -11,6 +11,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/network/result.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
@@ -116,6 +117,12 @@ class _AddCompostUnitInspectionScreenState
       _selectedBlockCode = widget.operation!.blockCode;
       _selectedPanchayatCode = widget.operation!.panchayatCode;
     } else {
+      final authState = context.read<AuthBloc>().state;
+      if (authState is Authenticated) {
+        _selectedDistrictCode ??= authState.user.districtCode;
+        _selectedBlockCode ??= authState.user.blockCode;
+        _selectedPanchayatCode ??= authState.user.panchayatCode;
+      }
       _fetchAvailableOperations();
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -217,7 +224,7 @@ class _AddCompostUnitInspectionScreenState
     if (_selectedOperation == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select a compost operation record'),
+          content: Text('Please select a compost unit facility'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -339,6 +346,11 @@ class _AddCompostUnitInspectionScreenState
       backgroundColor:
           isDark ? AppColors.darkBackground : const Color(0xFFF4F6F9),
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           isTamil
               ? 'உர அலகு ஆய்வு (Compost Inspection)'
@@ -713,9 +725,9 @@ class _AddCompostUnitInspectionScreenState
                     ),
                     const SizedBox(height: 16),
 
-                    // 1. Compost Operation Record Dropdown
+                    // 1. Compost Unit Facility Dropdown
                     _buildFieldLabel(
-                      isTamil ? 'உர அலகு செயல்பாட்டு பதிவு *' : 'Compost Operation Record *',
+                      isTamil ? 'உர அலகு வசதி (Compost Unit Facility) *' : 'Compost Unit Facility *',
                       isDark,
                     ),
                     const SizedBox(height: 6),
@@ -741,8 +753,8 @@ class _AddCompostUnitInspectionScreenState
                                       ? 'தேர்ந்தெடுக்கப்பட்ட இடத்தில் பதிவுகள் இல்லை'
                                       : 'No operations in selected location')
                                 : (isTamil
-                                      ? 'பதிவைத் தேர்ந்தெடுக்கவும்'
-                                      : 'Select operation record'),
+                                      ? 'உர அலகைத் தேர்ந்தெடுக்கவும்'
+                                      : 'Select compost unit facility'),
                             style: const TextStyle(fontSize: 13),
                           ),
                           items: filteredOperations.map((op) {
@@ -771,51 +783,27 @@ class _AddCompostUnitInspectionScreenState
                     ),
                     const SizedBox(height: 16),
 
-                // 2. Recorded Operation Details Card (Matching Image 2)
-                if (_selectedOperation != null)
-                  _buildRecordedOperationSummary(
-                    _selectedOperation!,
-                    isTamil,
-                    isDark,
-                    lang,
-                  ),
-                const SizedBox(height: 16),
-
-                // 3. Inspection Status Dropdown
+                // 3. Inspection Status Selector
                 _buildFieldLabel(
                   isTamil ? 'ஆய்வு நிலை (Inspection Status) *' : 'Inspection Status *',
                   isDark,
                 ),
                 const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF2D3748) : Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isDark ? Colors.white24 : const Color(0xFFCBD5E1),
-                    ),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      isExpanded: true,
-                      value: _inspectionStatus,
-                      items: statusOptions.map((opt) {
-                        return DropdownMenuItem<String>(
+                InspectionStatusSelector(
+                  options: statusOptions
+                      .map(
+                        (opt) => InspectionStatusOption(
                           value: opt.code,
-                          child: Text(
-                            opt.getName(isTamil),
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => _inspectionStatus = val);
-                        }
-                      },
-                    ),
-                  ),
+                          label: opt.getName(isTamil),
+                          description: '',
+                          color: badgeColorFromConfig(null, opt.code),
+                          icon: iconForStatusKey(opt.code, null),
+                        ),
+                      )
+                      .toList(),
+                  selectedValue: _inspectionStatus,
+                  isDark: isDark,
+                  onChanged: (val) => setState(() => _inspectionStatus = val),
                 ),
                 const SizedBox(height: 16),
 
@@ -834,7 +822,7 @@ class _AddCompostUnitInspectionScreenState
                           ),
                           const SizedBox(height: 6),
                           InkWell(
-                            onTap: _selectDate,
+                            onTap: null,
                             borderRadius: BorderRadius.circular(8),
                             child: Container(
                               padding: const EdgeInsets.symmetric(

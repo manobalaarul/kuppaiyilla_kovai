@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/language_bloc/language_bloc.dart';
+import '../../../../core/services/app_module_service.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/door_to_door_bloc.dart';
 import 'add_door_to_door_inspection_screen.dart';
 import 'add_door_to_door_sheet.dart';
@@ -55,6 +57,9 @@ class _DoorToDoorListScreenState extends State<DoorToDoorListScreen> {
     final lang = isTamil ? 'ta' : 'en';
 
     final d2dState = context.watch<DoorToDoorBloc>().state;
+    final authState = context.watch<AuthBloc>().state;
+    final currentUser = authState is Authenticated ? authState.user : null;
+    final hideInspections = AppModuleService.isDoorToDoorOnlyRole(currentUser);
     final allItems = d2dState.allItems;
     final filteredItems = d2dState.filteredItems;
     final isLoading = d2dState.isLoading;
@@ -160,30 +165,32 @@ class _DoorToDoorListScreenState extends State<DoorToDoorListScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const DoorToDoorInspectionsListScreen(),
+              if (!hideInspections) ...[
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DoorToDoorInspectionsListScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.assignment_turned_in_outlined, size: 16),
+                  label: Text(isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 12,
                     ),
-                  );
-                },
-                icon: const Icon(Icons.assignment_turned_in_outlined, size: 16),
-                label: Text(isTamil ? 'ஆய்வுகள் பட்டியல்' : 'Inspection List'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: BorderSide(color: AppColors.primary),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
-              ),
+              ],
               const SizedBox(width: 8),
               ElevatedButton.icon(
                 onPressed: () async {
@@ -396,41 +403,43 @@ class _DoorToDoorListScreenState extends State<DoorToDoorListScreen> {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
-                                    // Clipboard icon for Add D2D Inspection
-                                    IconButton(
-                                      tooltip: isTamil
-                                          ? 'ஆய்வு சேர்க்க'
-                                          : 'Add Inspection',
-                                      icon: Text(
-                                        'IN',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.primary,
+                                    if (!hideInspections) ...[
+                                      const SizedBox(width: 4),
+                                      // Clipboard icon for Add D2D Inspection
+                                      IconButton(
+                                        tooltip: isTamil
+                                            ? 'ஆய்வு சேர்க்க'
+                                            : 'Add Inspection',
+                                        icon: Text(
+                                          'IN',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.primary,
+                                          ),
                                         ),
-                                      ),
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(
-                                        minWidth: 32,
-                                        minHeight: 32,
-                                      ),
-                                      onPressed: () async {
-                                        final added =
-                                            await AddDoorToDoorInspectionScreen.show(
-                                              context,
-                                              collectionId: item.id,
-                                              collection: item,
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 32,
+                                          minHeight: 32,
+                                        ),
+                                        onPressed: () async {
+                                          final added =
+                                              await AddDoorToDoorInspectionScreen.show(
+                                                context,
+                                                collectionId: item.id,
+                                                collection: item,
+                                              );
+                                          if (added == true && context.mounted) {
+                                            context.read<DoorToDoorBloc>().add(
+                                              const LoadDoorToDoorListRequested(
+                                                refresh: true,
+                                              ),
                                             );
-                                        if (added == true && context.mounted) {
-                                          context.read<DoorToDoorBloc>().add(
-                                            const LoadDoorToDoorListRequested(
-                                              refresh: true,
-                                            ),
-                                          );
-                                        }
-                                      },
-                                    ),
+                                          }
+                                        },
+                                      ),
+                                    ],
                                     // Edit option: if status is close, don't show edit option
                                     if (!item.isClosed) ...[
                                       IconButton(
@@ -667,6 +676,11 @@ class _DoorToDoorListScreenState extends State<DoorToDoorListScreen> {
           : const Color(0xFFF4F6F9),
       appBar: AppBar(
         backgroundColor: AppColors.primary,
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           isTamil ? 'வீட்டுக்கு வீடு சேகரிப்புகள்' : 'Door to Door Collections',
           style: const TextStyle(

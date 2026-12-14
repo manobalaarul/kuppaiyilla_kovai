@@ -10,6 +10,7 @@ import '../../../../core/di/injection_container.dart' as di;
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/network/result.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
 import '../../domain/entities/pwmu_inspection_entity.dart';
@@ -812,7 +813,6 @@ class _AddPwmuInspectionScreenState extends State<AddPwmuInspectionScreen> {
                         TextFormField(
                           controller: _dateController,
                           readOnly: true,
-                          onTap: _selectDate,
                           decoration: _inputDecoration(isDark).copyWith(
                             suffixIcon: const Icon(
                               Icons.calendar_today_rounded,
@@ -839,43 +839,38 @@ class _AddPwmuInspectionScreenState extends State<AddPwmuInspectionScreen> {
                         ),
                         const SizedBox(height: 8),
 
-                        Column(
-                          children: [
-                            _buildStatusOptionCard(
-                              value: 'cleaned',
-                              label: isTamil
-                                  ? 'பராமரிக்கப்பட்டது / தூய்மை'
-                                  : 'Cleaned / Maintained',
-                              description: isTamil
-                                  ? 'அலகு தூய்மையாகவும் உகந்த நிலையிலும் உள்ளது'
-                                  : 'Machinery and premises in optimal condition',
-                              color: const Color(0xFF16A34A),
-                              icon: Icons.check_circle_outline,
+                        Builder(
+                          builder: (context) {
+                            final configState =
+                                context.watch<ConfigBloc>().state;
+                            final configStatuses = configState is ConfigLoaded
+                                ? configState.config.inspectionStatuses
+                                : const <ConfigStatusItem>[];
+                            final options = configStatuses.isNotEmpty
+                                ? configStatuses
+                                    .map(InspectionStatusOption.fromConfigItem)
+                                    .toList()
+                                : _statuses
+                                    .map(
+                                      (s) => InspectionStatusOption(
+                                        value: s.value,
+                                        label: s.label,
+                                        description: '',
+                                        color: badgeColorFromConfig(
+                                            s.badge, s.value),
+                                        icon: iconForStatusKey(
+                                            s.value, s.badge),
+                                      ),
+                                    )
+                                    .toList();
+                            return InspectionStatusSelector(
+                              options: options,
+                              selectedValue: _selectedStatus,
                               isDark: isDark,
-                            ),
-                            const SizedBox(height: 8),
-                            _buildStatusOptionCard(
-                              value: 'needs_attention',
-                              label: isTamil ? 'கவனம் தேவை' : 'Needs Attention',
-                              description: isTamil
-                                  ? 'சிறிய பராமரிப்பு அல்லது சீரமைப்பு தேவை'
-                                  : 'Minor maintenance or segregation required',
-                              color: const Color(0xFFD97706),
-                              icon: Icons.warning_amber_rounded,
-                              isDark: isDark,
-                            ),
-                            const SizedBox(height: 8),
-                            _buildStatusOptionCard(
-                              value: 'not_cleaned',
-                              label: isTamil ? 'சுத்தம் இல்லை' : 'Not Cleaned',
-                              description: isTamil
-                                  ? 'இயங்கவில்லை அல்லது அசுத்தமாக உள்ளது'
-                                  : 'Not operational or severely unmaintained',
-                              color: const Color(0xFFDC2626),
-                              icon: Icons.highlight_off_rounded,
-                              isDark: isDark,
-                            ),
-                          ],
+                              onChanged: (val) =>
+                                  setState(() => _selectedStatus = val),
+                            );
+                          },
                         ),
                       ],
                     ),

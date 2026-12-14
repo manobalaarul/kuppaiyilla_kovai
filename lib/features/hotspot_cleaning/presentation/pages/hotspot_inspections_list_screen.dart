@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection_container.dart' as di;
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/network/result.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
 import '../../data/models/hotspot_inspection_model.dart';
@@ -268,6 +269,11 @@ class _HotspotInspectionsListScreenState
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               elevation: 0,
+              leading: IconButton(
+                tooltip: isTamil ? 'பின்னே' : 'Back',
+                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              ),
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -716,22 +722,25 @@ class _HotspotInspectionsListScreenState
         badgeBg = Color(int.tryParse('0xFF$b') ?? 0xFFDCFCE7);
       }
     } else {
-      switch (item.inspectionStatus.toLowerCase()) {
-        case 'cleaned':
-          badgeColor = const Color(0xFF15803D);
-          badgeBg = const Color(0xFFDCFCE7);
-          statusLabel = isTamil ? 'தூய்மையானது' : 'Cleaned';
-          break;
-        case 'needs_attention':
-          badgeColor = const Color(0xFFD97706);
-          badgeBg = const Color(0xFFFEF3C7);
-          statusLabel = isTamil ? 'கவனம் தேவை' : 'Needs Attention';
-          break;
-        case 'not_cleaned':
-          badgeColor = const Color(0xFFDC2626);
-          badgeBg = const Color(0xFFFEE2E2);
-          statusLabel = isTamil ? 'தூய்மையற்றது' : 'Not Cleaned';
-          break;
+      final cfg = ConfigBloc.findInspectionStatus(item.inspectionStatus);
+      badgeColor = badgeColorFromConfig(cfg?.badgeColor, item.inspectionStatus);
+      badgeBg = badgeColor.withValues(alpha: 0.14);
+      if (!isTamil && cfg != null && cfg.value.isNotEmpty) {
+        statusLabel = cfg.value;
+      } else {
+        switch (item.inspectionStatus.toLowerCase()) {
+          case 'cleaned':
+            statusLabel = isTamil ? 'தூய்மையானது' : 'Cleaned';
+            break;
+          case 'needs_attention':
+            statusLabel = isTamil ? 'கவனம் தேவை' : 'Needs Attention';
+            break;
+          case 'not_cleaned':
+            statusLabel = isTamil ? 'தூய்மையற்றது' : 'Not Cleaned';
+            break;
+          default:
+            statusLabel = cfg?.value ?? item.inspectionStatus;
+        }
       }
     }
 

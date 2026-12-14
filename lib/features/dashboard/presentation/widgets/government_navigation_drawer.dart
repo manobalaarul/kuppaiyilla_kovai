@@ -6,10 +6,7 @@ import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/services/app_module_service.dart';
 import '../../../../core/widgets/curved_header_clipper.dart';
 import '../../../../core/widgets/tamil_nadu_gov_emblem.dart';
-import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../pit_master/presentation/pages/pit_master_list_screen.dart';
-import '../pages/new_record_selection_screen.dart';
 
 /// Official Tamil Nadu Government Navigation Drawer
 /// directly inspired by the official inspection software UI.
@@ -58,32 +55,33 @@ class GovernmentNavigationDrawer extends StatelessWidget {
             Navigator.pushNamed(context, '/door-to-door');
           },
         ),
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.fact_check_rounded,
-          iconColor: const Color(0xFF0284C7),
-          title: isTamil
-              ? 'கதவு தோறும் ஆய்வுகள் (D2D Inspections)'
-              : 'D2D Inspections',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, '/door-to-door-inspections');
-          },
-        ),
+        if (!AppModuleService.isDoorToDoorOnlyRole(user))
+          _buildDrawerItem(
+            context: context,
+            icon: Icons.fact_check_rounded,
+            iconColor: const Color(0xFF0284C7),
+            title: isTamil
+                ? 'கதவு தோறும் ஆய்வுகள் (D2D Inspections)'
+                : 'D2D Inspections',
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, '/door-to-door-inspections');
+            },
+          ),
       ],
       'compost_units': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.compost_rounded,
-          iconColor: const Color(0xFF0074D0),
-          title: isTamil
-              ? 'சமுதாய உரக்குழி (Community Compost Pit)'
-              : 'Community Compost Pit',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, '/compost-operations');
-          },
-        ),
+        // _buildDrawerItem(
+        //   context: context,
+        //   icon: Icons.compost_rounded,
+        //   iconColor: const Color(0xFF0074D0),
+        //   title: isTamil
+        //       ? 'சமுதாய உரக்குழி (Community Compost Pit)'
+        //       : 'Community Compost Pit',
+        //   onTap: () {
+        //     Navigator.pop(context);
+        //     Navigator.pushNamed(context, '/compost-operations');
+        //   },
+        // ),
         _buildDrawerItem(
           context: context,
           icon: Icons.fact_check_rounded,
@@ -98,18 +96,18 @@ class GovernmentNavigationDrawer extends StatelessWidget {
         ),
       ],
       'mcc_units': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.factory_rounded,
-          iconColor: const Color(0xFF0F766E),
-          title: isTamil
-              ? 'நுண் உர மையம் (MCC Units & Operations)'
-              : 'MCC Units & Operations',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, '/mcc-operations');
-          },
-        ),
+        // _buildDrawerItem(
+        //   context: context,
+        //   icon: Icons.factory_rounded,
+        //   iconColor: const Color(0xFF0F766E),
+        //   title: isTamil
+        //       ? 'நுண் உர மையம் (MCC Units & Operations)'
+        //       : 'MCC Units & Operations',
+        //   onTap: () {
+        //     Navigator.pop(context);
+        //     Navigator.pushNamed(context, '/mcc-operations');
+        //   },
+        // ),
         _buildDrawerItem(
           context: context,
           icon: Icons.fact_check_rounded,
@@ -123,36 +121,36 @@ class GovernmentNavigationDrawer extends StatelessWidget {
           },
         ),
       ],
-      'pit_management': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.grid_view_rounded,
-          iconColor: const Color(0xFF15803D),
-          title: isTamil
-              ? 'MCC குழி மேலாண்மை (MCC Pit Master)'
-              : 'MCC Pit Master',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, '/pit-master');
-          },
-        ),
-      ],
+      // 'pit_management': () => [
+      //   _buildDrawerItem(
+      //     context: context,
+      //     icon: Icons.grid_view_rounded,
+      //     iconColor: const Color(0xFF15803D),
+      //     title: isTamil
+      //         ? 'MCC குழி மேலாண்மை (MCC Pit Master)'
+      //         : 'MCC Pit Master',
+      //     onTap: () {
+      //       Navigator.pop(context);
+      //       Navigator.pushNamed(context, '/pit-master');
+      //     },
+      //   ),
+      // ],
       'vermicompost_units': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.compost_rounded,
-          iconColor: const Color(0xFF15803D),
-          title: isTamil
-              ? 'மண்புழு உர மையம் (Vermicompost Units)'
-              : 'Vermicompost Units',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(
-              context,
-              '/vermicompost-unit-operations',
-            );
-          },
-        ),
+        // _buildDrawerItem(
+        //   context: context,
+        //   icon: Icons.compost_rounded,
+        //   iconColor: const Color(0xFF15803D),
+        //   title: isTamil
+        //       ? 'மண்புழு உர மையம் (Vermicompost Units)'
+        //       : 'Vermicompost Units',
+        //   onTap: () {
+        //     Navigator.pop(context);
+        //     Navigator.pushNamed(
+        //       context,
+        //       '/vermicompost-unit-operations',
+        //     );
+        //   },
+        // ),
         _buildDrawerItem(
           context: context,
           icon: Icons.fact_check_rounded,
@@ -162,40 +160,37 @@ class GovernmentNavigationDrawer extends StatelessWidget {
               : 'Vermicompost Unit Inspections',
           onTap: () {
             Navigator.pop(context);
-            Navigator.pushNamed(
-              context,
-              '/vermicompost-unit-inspections',
-            );
+            Navigator.pushNamed(context, '/vermicompost-unit-inspections');
           },
         ),
       ],
-      'vermicompost_pit_master': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.grid_view_rounded,
-          iconColor: const Color(0xFF047857),
-          title: isTamil
-              ? 'மண்புழு உரக் குழி (Vermicompost Pit Master)'
-              : 'Vermicompost Pit Master',
-          onTap: () {
-            Navigator.pop(context);
-            PitMasterListScreen.show(context, isVermicompost: true);
-          },
-        ),
-      ],
+      // 'vermicompost_pit_master': () => [
+      //   _buildDrawerItem(
+      //     context: context,
+      //     icon: Icons.grid_view_rounded,
+      //     iconColor: const Color(0xFF047857),
+      //     title: isTamil
+      //         ? 'மண்புழு உரக் குழி (Vermicompost Pit Master)'
+      //         : 'Vermicompost Pit Master',
+      //     onTap: () {
+      //       Navigator.pop(context);
+      //       PitMasterListScreen.show(context, isVermicompost: true);
+      //     },
+      //   ),
+      // ],
       'pwmu_units': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.precision_manufacturing_rounded,
-          iconColor: const Color(0xFF0284C7),
-          title: isTamil
-              ? 'பிளாஸ்டிக் கழிவு மையம் (PWMU Plastic Units)'
-              : 'PWMU Plastic Units',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, '/pwmu-operations');
-          },
-        ),
+        // _buildDrawerItem(
+        //   context: context,
+        //   icon: Icons.precision_manufacturing_rounded,
+        //   iconColor: const Color(0xFF0284C7),
+        //   title: isTamil
+        //       ? 'பிளாஸ்டிக் கழிவு மையம் (PWMU Plastic Units)'
+        //       : 'PWMU Plastic Units',
+        //   onTap: () {
+        //     Navigator.pop(context);
+        //     Navigator.pushNamed(context, '/pwmu-operations');
+        //   },
+        // ),
         _buildDrawerItem(
           context: context,
           icon: Icons.fact_check_rounded,
@@ -210,18 +205,18 @@ class GovernmentNavigationDrawer extends StatelessWidget {
         ),
       ],
       'hotspots': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.cleaning_services_rounded,
-          iconColor: const Color(0xFFF59E0B),
-          title: isTamil
-              ? 'ஹாட்ஸ்பாட் தூய்மை பணி (Hotspot Cleaning Details)'
-              : 'Hotspot Cleaning Details',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, '/hotspot-cleaning');
-          },
-        ),
+        // _buildDrawerItem(
+        //   context: context,
+        //   icon: Icons.cleaning_services_rounded,
+        //   iconColor: const Color(0xFFF59E0B),
+        //   title: isTamil
+        //       ? 'ஹாட்ஸ்பாட் தூய்மை பணி (Hotspot Cleaning Details)'
+        //       : 'Hotspot Cleaning Details',
+        //   onTap: () {
+        //     Navigator.pop(context);
+        //     Navigator.pushNamed(context, '/hotspot-cleaning');
+        //   },
+        // ),
         _buildDrawerItem(
           context: context,
           icon: Icons.fact_check_rounded,
@@ -236,25 +231,23 @@ class GovernmentNavigationDrawer extends StatelessWidget {
         ),
       ],
       'csc': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.assignment_turned_in_rounded,
-          iconColor: const Color(0xFF2563EB),
-          title: isTamil
-              ? 'CSC செயல்பாடுகள் (CSC Operations)'
-              : 'CSC Operations',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, '/csc');
-          },
-        ),
+        // _buildDrawerItem(
+        //   context: context,
+        //   icon: Icons.assignment_turned_in_rounded,
+        //   iconColor: const Color(0xFF2563EB),
+        //   title: isTamil
+        //       ? 'CSC செயல்பாடுகள் (CSC Operations)'
+        //       : 'CSC Operations',
+        //   onTap: () {
+        //     Navigator.pop(context);
+        //     Navigator.pushNamed(context, '/csc');
+        //   },
+        // ),
         _buildDrawerItem(
           context: context,
           icon: Icons.fact_check_rounded,
           iconColor: const Color(0xFF2563EB),
-          title: isTamil
-              ? 'CSC ஆய்வுகள் (CSC Inspections)'
-              : 'CSC Inspections',
+          title: isTamil ? 'CSC ஆய்வுகள் (CSC Inspections)' : 'CSC Inspections',
           onTap: () {
             Navigator.pop(context);
             Navigator.pushNamed(context, '/csc-inspections');
@@ -262,21 +255,21 @@ class GovernmentNavigationDrawer extends StatelessWidget {
         ),
       ],
       'scsh_units': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.warehouse_rounded,
-          iconColor: const Color(0xFF0E526E),
-          title: isTamil
-              ? 'கழிவு பிரித்தல் கொட்டகை (Segregation Shed Units)'
-              : 'Segregation Shed Units',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(
-              context,
-              '/segregation-shed-operations',
-            );
-          },
-        ),
+        // _buildDrawerItem(
+        //   context: context,
+        //   icon: Icons.warehouse_rounded,
+        //   iconColor: const Color(0xFF0E526E),
+        //   title: isTamil
+        //       ? 'கழிவு பிரித்தல் கொட்டகை (Segregation Shed Units)'
+        //       : 'Segregation Shed Units',
+        //   onTap: () {
+        //     Navigator.pop(context);
+        //     Navigator.pushNamed(
+        //       context,
+        //       '/segregation-shed-operations',
+        //     );
+        //   },
+        // ),
         _buildDrawerItem(
           context: context,
           icon: Icons.fact_check_rounded,
@@ -286,26 +279,23 @@ class GovernmentNavigationDrawer extends StatelessWidget {
               : 'Segregation Shed Inspections',
           onTap: () {
             Navigator.pop(context);
-            Navigator.pushNamed(
-              context,
-              '/segregation-shed-unit-inspections',
-            );
+            Navigator.pushNamed(context, '/segregation-shed-unit-inspections');
           },
         ),
       ],
       'dumpsites': () => [
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.delete_sweep_rounded,
-          iconColor: const Color(0xFF15803D),
-          title: isTamil
-              ? 'குப்பை கொட்டும் இட தூய்மை பணி (Dump Site Cleanings)'
-              : 'Dump Site Cleanings',
-          onTap: () {
-            Navigator.pop(context);
-            Navigator.pushNamed(context, '/dumpsite-cleanings');
-          },
-        ),
+        // _buildDrawerItem(
+        //   context: context,
+        //   icon: Icons.delete_sweep_rounded,
+        //   iconColor: const Color(0xFF15803D),
+        //   title: isTamil
+        //       ? 'குப்பை கொட்டும் இட தூய்மை பணி (Dump Site Cleanings)'
+        //       : 'Dump Site Cleanings',
+        //   onTap: () {
+        //     Navigator.pop(context);
+        //     Navigator.pushNamed(context, '/dumpsite-cleanings');
+        //   },
+        // ),
         _buildDrawerItem(
           context: context,
           icon: Icons.fact_check_outlined,
@@ -437,86 +427,6 @@ class GovernmentNavigationDrawer extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
-                // 1. Dashboard
-                _buildDrawerItem(
-                  context: context,
-                  icon: Icons.dashboard_rounded,
-                  iconColor: AppColors.primary,
-                  title: isTamil
-                      ? 'முகப்பு டாஷ்போர்டு'
-                      : 'Inspection Dashboard',
-                  onTap: () => Navigator.pop(context),
-                ),
-
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-
-                    // Permitted and Ordered Module Items
-                    for (final module in permittedModules)
-                      if (moduleDrawerBuilders.containsKey(module.id))
-                        ...moduleDrawerBuilders[module.id]!(),
-
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-
-                    // 8. Record Inspection Data
-                    if (user?.isMotivator == true)
-                      _buildDrawerItem(
-                        context: context,
-                        icon: Icons.stars_rounded,
-                        iconColor: const Color(0xFFD97706),
-                        title: isTamil
-                            ? 'போனஸ் புள்ளிகள் (Bonus Points)'
-                            : 'Bonus Points',
-                        onTap: () {
-                          Navigator.pop(context);
-                          Navigator.pushNamed(context, '/points');
-                        },
-                      ),
-                    _buildDrawerItem(
-                      context: context,
-                      icon: Icons.how_to_reg_rounded,
-                      iconColor: const Color(0xFF15803D),
-                      title: isTamil
-                          ? 'தினசரி வருகைப் பதிவு (Attendance)'
-                          : 'Daily Attendance',
-                      onTap: () {
-                        Navigator.pop(context);
-                        Navigator.pushNamed(context, '/attendance');
-                      },
-                    ),
-                    _buildDrawerItem(
-                      context: context,
-                      icon: Icons.post_add_rounded,
-                      iconColor: const Color(0xFF0284C7),
-                      title: isTamil
-                          ? 'ஆய்வு தரவு சேர்க்க'
-                          : 'Record Inspection Data',
-                      onTap: () {
-                        Navigator.pop(context);
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const NewRecordSelectionScreen(),
-                          ),
-                        );
-                      },
-                    ),
-
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-
-                    // 9. Vehicles & Drivers
-                    _buildDrawerItem(
-                      context: context,
-                  icon: Icons.directions_car_filled_rounded,
-                  iconColor: const Color(0xFF64748B),
-                  title: isTamil
-                      ? 'வாகனங்கள் & ஓட்டுநர்'
-                      : 'Vehicles & Drivers',
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, '/vehicle-details');
-                  },
-                ),
-
                 // 10. Language Toggle
                 _buildDrawerItem(
                   context: context,
@@ -561,6 +471,15 @@ class GovernmentNavigationDrawer extends StatelessWidget {
                     }
                   },
                 ),
+
+                // 12. Logout
+                // _buildDrawerItem(
+                //   context: context,
+                //   icon: Icons.power_settings_new_rounded,
+                //   iconColor: Colors.redAccent,
+                //   title: isTamil ? 'வெளியேறு' : 'Logout',
+                //   onTap: () => _confirmLogout(context, isTamil),
+                // ),
               ],
             ),
           ),

@@ -941,26 +941,34 @@ class ConfigDoorToDoor extends Equatable {
 class ConfigStatusItem extends Equatable {
   final String key;
   final String value;
+  final String? badgeColor;
+  final String? description;
 
   const ConfigStatusItem({
     required this.key,
     required this.value,
+    this.badgeColor,
+    this.description,
   });
 
   factory ConfigStatusItem.fromJson(Map<String, dynamic> json) {
     return ConfigStatusItem(
       key: (json['key'] ?? json['status_code'] ?? '').toString(),
       value: (json['value'] ?? json['status_name'] ?? '').toString(),
+      badgeColor: json['badge_color']?.toString(),
+      description: json['description']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() => {
     'key': key,
     'value': value,
+    if (badgeColor != null) 'badge_color': badgeColor,
+    if (description != null) 'description': description,
   };
 
   @override
-  List<Object?> get props => [key, value];
+  List<Object?> get props => [key, value, badgeColor, description];
 }
 
 class ConfigDoorToDoorInspectionStatus extends Equatable {

@@ -8,4 +8,8 @@ abstract class AuthRepository {
   });
   Future<Result<void>> logout();
   Future<Result<UserEntity?>> getCurrentUser();
+  Future<Result<UserEntity>> updateProfile({
+    required String fullName,
+    required String phone,
+  });
 }

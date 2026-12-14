@@ -10,6 +10,7 @@ import '../../../../core/di/injection_container.dart' as di;
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/network/result.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
 import '../../domain/entities/vermicompost_inspection_entity.dart';
@@ -801,7 +802,6 @@ class _AddVermicompostInspectionScreenState
                             TextFormField(
                               controller: _dateController,
                               readOnly: true,
-                              onTap: _selectDate,
                               decoration: _inputDecoration(isDark).copyWith(
                                 suffixIcon: const Icon(
                                   Icons.calendar_today_rounded,
@@ -828,47 +828,39 @@ class _AddVermicompostInspectionScreenState
                             ),
                             const SizedBox(height: 8),
 
-                            Column(
-                              children: [
-                                _buildStatusOptionCard(
-                                  value: 'cleaned',
-                                  label: isTamil
-                                      ? 'பராமரிக்கப்பட்டது / உகந்தது'
-                                      : 'Cleaned / Maintained',
-                                  description: isTamil
-                                      ? 'மண்புழு உர படுக்கைகள் & ஈரப்பதம் உகந்த நிலையில் உள்ளது'
-                                      : 'Vermicompost unit beds and moisture condition optimal.',
-                                  color: const Color(0xFF16A34A),
-                                  icon: Icons.check_circle_outline,
+                            Builder(
+                              builder: (context) {
+                                final configState =
+                                    context.watch<ConfigBloc>().state;
+                                final configStatuses =
+                                    configState is ConfigLoaded
+                                        ? configState.config.inspectionStatuses
+                                        : const <ConfigStatusItem>[];
+                                final options = configStatuses.isNotEmpty
+                                    ? configStatuses
+                                        .map(InspectionStatusOption.fromConfigItem)
+                                        .toList()
+                                    : _statuses
+                                        .map(
+                                          (s) => InspectionStatusOption(
+                                            value: s.key,
+                                            label: s.value,
+                                            description: s.description ?? '',
+                                            color: badgeColorFromConfig(
+                                                s.badgeColor, s.key),
+                                            icon: iconForStatusKey(
+                                                s.key, s.badgeColor),
+                                          ),
+                                        )
+                                        .toList();
+                                return InspectionStatusSelector(
+                                  options: options,
+                                  selectedValue: _selectedStatus,
                                   isDark: isDark,
-                                ),
-                                const SizedBox(height: 8),
-                                _buildStatusOptionCard(
-                                  value: 'needs_attention',
-                                  label: isTamil
-                                      ? 'கவனம் தேவை'
-                                      : 'Needs Attention',
-                                  description: isTamil
-                                      ? 'ஈரப்பதம் சரிசெய்தல் அல்லது கிளறுதல் தேவை'
-                                      : 'Vermicompost beds require moisture adjustment or turning.',
-                                  color: const Color(0xFFD97706),
-                                  icon: Icons.warning_amber_rounded,
-                                  isDark: isDark,
-                                ),
-                                const SizedBox(height: 8),
-                                _buildStatusOptionCard(
-                                  value: 'not_cleaned',
-                                  label: isTamil
-                                      ? 'சுத்தம் இல்லை'
-                                      : 'Not Cleaned',
-                                  description: isTamil
-                                      ? 'பராமரிக்கப்படாத படுக்கைகள்'
-                                      : 'Vermicompost beds unmaintained.',
-                                  color: const Color(0xFFDC2626),
-                                  icon: Icons.highlight_off_rounded,
-                                  isDark: isDark,
-                                ),
-                              ],
+                                  onChanged: (val) =>
+                                      setState(() => _selectedStatus = val),
+                                );
+                              },
                             ),
                           ],
                         ),

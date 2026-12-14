@@ -1,4 +1,5 @@
 import '../../../../core/utils/image_url_helper.dart';
+import '../../../config/presentation/bloc/config_bloc.dart';
 import '../../domain/entities/pwmu_inspection_entity.dart';
 
 class PwmuInspectionUnitModel extends PwmuInspectionUnitEntity {
@@ -174,29 +175,18 @@ class PwmuInspectionModel extends PwmuInspectionEntity {
       return int.tryParse(val?.toString() ?? '') ?? 0;
     }
 
-    final rawStatus = json['inspection_status']?.toString() ?? 'cleaned';
+    final rawStatus = json['inspection_status']?.toString() ?? '';
     final normalizedStatus = rawStatus.toLowerCase().trim();
+    final configStatus = ConfigBloc.findInspectionStatus(normalizedStatus);
 
-    String statusLabel;
-    String statusBadge;
-
-    switch (normalizedStatus) {
-      case 'cleaned':
-        statusLabel = 'Cleaned / Maintained';
-        statusBadge = 'success';
-        break;
-      case 'needs_attention':
-        statusLabel = 'Needs Attention';
-        statusBadge = 'warning';
-        break;
-      case 'not_cleaned':
-        statusLabel = 'Not Cleaned';
-        statusBadge = 'danger';
-        break;
-      default:
-        statusLabel = json['inspection_status_label']?.toString() ?? rawStatus;
-        statusBadge = json['inspection_status_badge']?.toString() ?? 'info';
-    }
+    final statusLabel =
+        json['inspection_status_label']?.toString() ??
+        configStatus?.value ??
+        rawStatus;
+    final statusBadge =
+        json['inspection_status_badge']?.toString() ??
+        configStatus?.badgeColor ??
+        'info';
 
     return PwmuInspectionModel(
       id: parseId(json['id']),

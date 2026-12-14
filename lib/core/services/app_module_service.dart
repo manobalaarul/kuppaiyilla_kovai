@@ -103,7 +103,7 @@ class AppModuleService {
       'compost',
       'community_compost_pit',
     ],
-    defaultOrder: 2,
+    defaultOrder: 3,
     titleEn: 'Community Compost Pit',
     titleTa: 'சமுதாய உரக்குழி & உர அலகு',
     route: '/compost-operations',
@@ -114,7 +114,7 @@ class AppModuleService {
   static const AppModuleDefinition mccUnits = AppModuleDefinition(
     id: 'mcc_units',
     matchingKeys: ['mcc_units', 'mcc_unit_operations', 'mcc_operations', 'mcc'],
-    defaultOrder: 3,
+    defaultOrder: 5,
     titleEn: 'MCC Units & Operations',
     titleTa: 'நுண் உர மையம் (MCC Operations)',
     route: '/mcc-operations',
@@ -125,7 +125,7 @@ class AppModuleService {
   static const AppModuleDefinition pitManagement = AppModuleDefinition(
     id: 'pit_management',
     matchingKeys: ['pit_management', 'pit_master', 'pit'],
-    defaultOrder: 4,
+    defaultOrder: 10,
     titleEn: 'MCC Pit Master',
     titleTa: 'MCC குழி மேலாண்மை (Pit Master)',
     route: '/pit-master',
@@ -140,7 +140,7 @@ class AppModuleService {
       'vermicompost_operations',
       'vermicompost',
     ],
-    defaultOrder: 5,
+    defaultOrder: 4,
     titleEn: 'Vermicompost Units',
     titleTa: 'மண்புழு உர மையம் (Vermicompost)',
     route: '/vermicompost-unit-operations',
@@ -151,7 +151,7 @@ class AppModuleService {
   static const AppModuleDefinition vermicompostPitMaster = AppModuleDefinition(
     id: 'vermicompost_pit_master',
     matchingKeys: ['vermicompost_pit_master', 'vermicompost_pit'],
-    defaultOrder: 6,
+    defaultOrder: 11,
     titleEn: 'Vermicompost Pit Master',
     titleTa: 'மண்புழு உரக் குழி (Pit Master)',
     route: '/pit-master',
@@ -161,7 +161,7 @@ class AppModuleService {
   static const AppModuleDefinition pwmuUnits = AppModuleDefinition(
     id: 'pwmu_units',
     matchingKeys: ['pwmu_units', 'pwmu_sales', 'pwmu_operations', 'pwmu'],
-    defaultOrder: 7,
+    defaultOrder: 6,
     titleEn: 'PWMU Plastic Units',
     titleTa: 'பிளாஸ்டிக் கழிவு மேலாண்மை (PWMU)',
     route: '/pwmu-operations',
@@ -172,7 +172,7 @@ class AppModuleService {
   static const AppModuleDefinition hotspots = AppModuleDefinition(
     id: 'hotspots',
     matchingKeys: ['hotspots', 'cleaning_details', 'hotspot_cleaning'],
-    defaultOrder: 8,
+    defaultOrder: 7,
     titleEn: 'Hotspot Cleaning Details',
     titleTa: 'ஹாட்ஸ்பாட் தூய்மை பணி விவரங்கள்',
     route: '/hotspot-cleaning',
@@ -183,7 +183,7 @@ class AppModuleService {
   static const AppModuleDefinition csc = AppModuleDefinition(
     id: 'csc',
     matchingKeys: ['csc', 'master_csc'],
-    defaultOrder: 9,
+    defaultOrder: 8,
     titleEn: 'CSC Operations',
     titleTa: 'சமுதாய சுகாதார வளாகம் (CSC Operations)',
     route: '/csc',
@@ -194,7 +194,7 @@ class AppModuleService {
   static const AppModuleDefinition scshUnits = AppModuleDefinition(
     id: 'scsh_units',
     matchingKeys: ['scsh_units', 'segregation_shed', 'shed'],
-    defaultOrder: 10,
+    defaultOrder: 2,
     titleEn: 'Segregation Shed Units',
     titleTa: 'கழிவு பிரித்தல் கொட்டகை (SCSH)',
     route: '/segregation-shed-operations',
@@ -205,7 +205,7 @@ class AppModuleService {
   static const AppModuleDefinition dumpsites = AppModuleDefinition(
     id: 'dumpsites',
     matchingKeys: ['dumpsites', 'dumpsite_cleanings', 'dumpsite'],
-    defaultOrder: 11,
+    defaultOrder: 9,
     titleEn: 'Dump Site Cleanings',
     titleTa: 'குப்பை கொட்டும் இட பணி',
     route: '/dumpsite-cleanings',
@@ -226,38 +226,82 @@ class AppModuleService {
   /// All known modules in default priority order.
   static const List<AppModuleDefinition> allModules = [
     doorToDoor,
+    scshUnits,
     compostUnits,
-    mccUnits,
-    pitManagement,
     vermicompostUnits,
-    vermicompostPitMaster,
+    mccUnits,
     pwmuUnits,
     hotspots,
     csc,
-    scshUnits,
     dumpsites,
+    pitManagement,
+    vermicompostPitMaster,
     attendance,
   ];
 
-  /// Get permitted modules for the current user, ordered according to the user role's
-  /// login response `permissions[].menu_order`.
-  static List<AppModuleDefinition> getPermittedModules(UserEntity? user) {
-    final permitted = allModules.where((m) => m.canView(user)).toList();
+  static const Set<String> doorToDoorOnlyRoleKeys = {
+    'THOOIMAI_PANIYALAR',
+    'ADDITIONAL_THOOIMAI_KAVALAR',
+    'REGULAR_THOOIMAI_KAVALAR',
+  };
 
-    permitted.sort((a, b) {
-      final orderA = a.getOrder(user);
-      final orderB = b.getOrder(user);
-      if (orderA != orderB) {
-        return orderA.compareTo(orderB);
+  /// Returns true when the logged-in user's role_key belongs to the
+  /// 3 Door-to-Door-only roles (no inspections, no other modules).
+  static bool isDoorToDoorOnlyRole(UserEntity? user) {
+    return _hasAnyRoleKey(user, doorToDoorOnlyRoleKeys);
+  }
+
+  /// Returns true when the logged-in user's role_key is PANCHAYAT_MOTIVATOR.
+  static bool isPanchayatMotivatorRole(UserEntity? user) {
+    return _hasAnyRoleKey(user, const {'PANCHAYAT_MOTIVATOR'});
+  }
+
+  /// Only the 3 D2D-only roles and PANCHAYAT_MOTIVATOR see D2D Collection & Report.
+  /// Other roles see only Inspections & Inspection Reports across all modules.
+  static bool canAccessDoorToDoorCollection(UserEntity? user) {
+    return isDoorToDoorOnlyRole(user) || isPanchayatMotivatorRole(user);
+  }
+
+  static bool _hasAnyRoleKey(UserEntity? user, Set<String> roleKeys) {
+    if (user == null) return false;
+    final primaryKey = user.roleModel?.roleKey?.trim().toUpperCase();
+    if (primaryKey != null && roleKeys.contains(primaryKey)) {
+      return true;
+    }
+    for (final mapping in user.roleMappings) {
+      if (mapping is Map) {
+        final mappedKey = mapping['role_key']?.toString().trim().toUpperCase();
+        if (mappedKey != null && roleKeys.contains(mappedKey)) {
+          return true;
+        }
       }
-      return a.defaultOrder.compareTo(b.defaultOrder);
-    });
+    }
+    return false;
+  }
+
+  /// Get permitted modules for the current user, ordered by the configured module sequence.
+  static List<AppModuleDefinition> getPermittedModules(UserEntity? user) {
+    if (isDoorToDoorOnlyRole(user)) {
+      return const [doorToDoor];
+    }
+
+    final permitted = allModules
+        .where((m) => canView(m.id, user))
+        .toList();
+
+    permitted.sort((a, b) => a.defaultOrder.compareTo(b.defaultOrder));
 
     return permitted;
   }
 
   /// Check whether a module is permitted for viewing.
   static bool canView(String moduleId, UserEntity? user) {
+    if (isDoorToDoorOnlyRole(user)) {
+      return moduleId == 'door_to_door';
+    }
+    if (moduleId == 'door_to_door') {
+      return true;
+    }
     final module = allModules.firstWhere(
       (m) => m.id == moduleId,
       orElse: () => allModules.first,
@@ -267,6 +311,12 @@ class AppModuleService {
 
   /// Check whether a module is permitted for creation.
   static bool canCreate(String moduleId, UserEntity? user) {
+    if (isDoorToDoorOnlyRole(user)) {
+      return moduleId == 'door_to_door';
+    }
+    if (moduleId == 'door_to_door') {
+      return canAccessDoorToDoorCollection(user);
+    }
     final module = allModules.firstWhere(
       (m) => m.id == moduleId,
       orElse: () => allModules.first,
@@ -276,6 +326,7 @@ class AppModuleService {
 
   /// Check whether the user can perform inspections for a module.
   static bool canInspect(String moduleId, UserEntity? user) {
+    if (isDoorToDoorOnlyRole(user)) return false;
     if (user == null) return true;
     final module = allModules.firstWhere(
       (m) => m.id == moduleId,

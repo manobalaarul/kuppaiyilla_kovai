@@ -192,6 +192,11 @@ class _DoorToDoorInspectionsListScreenState
           ? AppColors.darkBackground
           : const Color(0xFFF4F6F9),
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           isTamil ? 'கதவு தோறும் ஆய்வுகள்' : 'Door to Door Inspections',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),

@@ -46,4 +46,22 @@ class AuthRepositoryImpl implements AuthRepository {
       return FailureResult(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Result<UserEntity>> updateProfile({
+    required String fullName,
+    required String phone,
+  }) async {
+    try {
+      final user = await remoteDataSource.updateProfile(
+        fullName: fullName,
+        phone: phone,
+      );
+      return Success(user);
+    } on Failure catch (f) {
+      return FailureResult(f);
+    } catch (e) {
+      return FailureResult(ServerFailure(e.toString()));
+    }
+  }
 }

@@ -10,6 +10,7 @@ import '../../../../core/di/injection_container.dart' as di;
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/network/result.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
 import '../../data/models/hotspot_inspection_model.dart';
@@ -376,6 +377,11 @@ class _AddHotspotInspectionScreenState
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           isEdit
               ? (isTamil ? 'ஆய்வு திருத்துக' : 'Edit Hotspot Inspection')
@@ -743,7 +749,6 @@ class _AddHotspotInspectionScreenState
                     TextFormField(
                       controller: _dateController,
                       readOnly: true,
-                      onTap: _selectDate,
                       decoration: InputDecoration(
                         suffixIcon: const Icon(Icons.calendar_today, size: 18),
                         filled: true,
@@ -773,58 +778,56 @@ class _AddHotspotInspectionScreenState
                         fontSize: 13,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    DropdownButtonFormField<String>(
-                      value: _inspectionStatus,
-                      isExpanded: true,
-                      dropdownColor:
-                          isDark ? AppColors.darkSurface : Colors.white,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: isDark
-                            ? const Color(0xFF1E293B)
-                            : const Color(0xFFF8FAFC),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: isDark ? Colors.white12 : const Color(0xFFCBD5E1),
-                          ),
-                        ),
-                      ),
-                      items: _statusOptions.map((opt) {
-                        return DropdownMenuItem<String>(
-                          value: opt['key'],
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 10,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: opt['key'] == 'cleaned'
-                                      ? const Color(0xFF15803D)
-                                      : opt['key'] == 'needs_attention'
-                                          ? const Color(0xFFD97706)
-                                          : const Color(0xFFDC2626),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                isTamil ? (opt['ta'] ?? '') : (opt['en'] ?? ''),
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                            ],
-                          ),
+                    const SizedBox(height: 8),
+                    Builder(
+                      builder: (context) {
+                        final configState = context.watch<ConfigBloc>().state;
+                        final configStatuses = configState is ConfigLoaded
+                            ? configState.config.inspectionStatuses
+                            : const <ConfigStatusItem>[];
+                        final options = configStatuses.isNotEmpty
+                            ? configStatuses.map((st) {
+                                String label = st.value;
+                                if (isTamil) {
+                                  if (st.key == 'cleaned') {
+                                    label = 'சுத்தம் செய்யப்பட்டது';
+                                  } else if (st.key == 'needs_attention') {
+                                    label = 'கவனம் தேவைப்படுகிறது';
+                                  } else if (st.key == 'not_cleaned') {
+                                    label = 'சுத்தம் செய்யப்படவில்லை';
+                                  }
+                                }
+                                return InspectionStatusOption(
+                                  value: st.key,
+                                  label: label,
+                                  description: st.description ?? '',
+                                  color: badgeColorFromConfig(
+                                      st.badgeColor, st.key),
+                                  icon: iconForStatusKey(st.key, st.badgeColor),
+                                );
+                              }).toList()
+                            : _statusOptions
+                                .map(
+                                  (opt) => InspectionStatusOption(
+                                    value: opt['key'] ?? '',
+                                    label: isTamil
+                                        ? (opt['ta'] ?? '')
+                                        : (opt['en'] ?? ''),
+                                    description: '',
+                                    color: badgeColorFromConfig(
+                                        null, opt['key'] ?? ''),
+                                    icon: iconForStatusKey(
+                                        opt['key'] ?? '', null),
+                                  ),
+                                )
+                                .toList();
+                        return InspectionStatusSelector(
+                          options: options,
+                          selectedValue: _inspectionStatus,
+                          isDark: isDark,
+                          onChanged: (val) =>
+                              setState(() => _inspectionStatus = val),
                         );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => _inspectionStatus = val);
-                        }
                       },
                     ),
 

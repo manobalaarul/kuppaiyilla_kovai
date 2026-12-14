@@ -69,7 +69,6 @@ class HomeDashboardScreen extends StatefulWidget {
 
 class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   int _currentTab = 0;
-  int _dashboardViewIndex = 0; // 0: Government Modules, 1: Live Analytics
 
   @override
   void initState() {
@@ -196,7 +195,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             },
             child: Scaffold(
               drawer: GovernmentNavigationDrawer(
-                onNavigateToProfile: () => setState(() => _currentTab = 3),
+                onNavigateToProfile: () => setState(() => _currentTab = 1),
               ),
               appBar: _buildGovernmentAppBar(context, strings, isTamil, state),
               body: _buildTabBody(context, state, strings, isTamil),
@@ -329,13 +328,13 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
 
   String _getPageTitle(AppStrings strings) {
     switch (_currentTab) {
+      // case 1:
+      //   return strings.isTamil
+      //       ? 'வீட்டுக்கு வீடு சேகரிப்பு'
+      //       : 'Door to Door Collection';
+      // case 2:
+      //   return strings.isTamil ? 'CSC ஆய்வுகள்' : 'CSC Inspections';
       case 1:
-        return strings.isTamil
-            ? 'வீட்டுக்கு வீடு சேகரிப்பு'
-            : 'Door to Door Collection';
-      case 2:
-        return strings.isTamil ? 'CSC ஆய்வுகள்' : 'CSC Inspections';
-      case 3:
         return strings.tabProfile;
       case 0:
       default:
@@ -349,67 +348,67 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     AppStrings strings,
     bool isTamil,
   ) {
-    final authState = context.watch<AuthBloc>().state;
-    final user = authState is Authenticated ? authState.user : null;
+    // final authState = context.watch<AuthBloc>().state;
+    // final user = authState is Authenticated ? authState.user : null;
 
     switch (_currentTab) {
+      // case 1:
+      //   if (!AppModuleService.canView('door_to_door', user)) {
+      //     return Center(
+      //       child: Padding(
+      //         padding: const EdgeInsets.all(24.0),
+      //         child: Column(
+      //           mainAxisSize: MainAxisSize.min,
+      //           children: [
+      //             const Icon(Icons.lock_outline_rounded, size: 48, color: Colors.grey),
+      //             const SizedBox(height: 12),
+      //             Text(
+      //               isTamil ? 'அனுமதி மறுக்கப்பட்டது' : 'Access Restricted',
+      //               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      //             ),
+      //             const SizedBox(height: 6),
+      //             Text(
+      //               isTamil
+      //                   ? 'உங்கள் அதிகார நிலைக்கு இந்த தொகுதிக்கு அனுமதி இல்லை'
+      //                   : 'Your user role does not have permission to view Door to Door Collection',
+      //               textAlign: TextAlign.center,
+      //               style: const TextStyle(fontSize: 12, color: Colors.grey),
+      //             ),
+      //           ],
+      //         ),
+      //       ),
+      //     );
+      //   }
+      //   return const DoorToDoorListScreen(isEmbedded: true);
+      // case 2:
+      //   if (!AppModuleService.canView('csc', user)) {
+      //     return Center(
+      //       child: Padding(
+      //         padding: const EdgeInsets.all(24.0),
+      //         child: Column(
+      //           mainAxisSize: MainAxisSize.min,
+      //           children: [
+      //             const Icon(Icons.lock_outline_rounded, size: 48, color: Colors.grey),
+      //             const SizedBox(height: 12),
+      //             Text(
+      //               isTamil ? 'அனுமதி மறுக்கப்பட்டது' : 'Access Restricted',
+      //               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      //             ),
+      //             const SizedBox(height: 6),
+      //             Text(
+      //               isTamil
+      //                   ? 'உங்கள் அதிகார நிலைக்கு இந்த தொகுதிக்கு அனுமதி இல்லை'
+      //                   : 'Your user role does not have permission to view CSC Inspections',
+      //               textAlign: TextAlign.center,
+      //               style: const TextStyle(fontSize: 12, color: Colors.grey),
+      //             ),
+      //           ],
+      //         ),
+      //       ),
+      //     );
+      //   }
+      //   return const CscInspectionsListScreen(isEmbedded: true);
       case 1:
-        if (!AppModuleService.canView('door_to_door', user)) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lock_outline_rounded, size: 48, color: Colors.grey),
-                  const SizedBox(height: 12),
-                  Text(
-                    isTamil ? 'அனுமதி மறுக்கப்பட்டது' : 'Access Restricted',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    isTamil
-                        ? 'உங்கள் அதிகார நிலைக்கு இந்த தொகுதிக்கு அனுமதி இல்லை'
-                        : 'Your user role does not have permission to view Door to Door Collection',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-        return const DoorToDoorListScreen(isEmbedded: true);
-      case 2:
-        if (!AppModuleService.canView('csc', user)) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lock_outline_rounded, size: 48, color: Colors.grey),
-                  const SizedBox(height: 12),
-                  Text(
-                    isTamil ? 'அனுமதி மறுக்கப்பட்டது' : 'Access Restricted',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    isTamil
-                        ? 'உங்கள் அதிகார நிலைக்கு இந்த தொகுதிக்கு அனுமதி இல்லை'
-                        : 'Your user role does not have permission to view CSC Inspections',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-        return const CscInspectionsListScreen(isEmbedded: true);
-      case 3:
         return ProfilePage(
           assignedAreas: state.allAreas.length,
           completedAreas: state.completedCount,
@@ -434,30 +433,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Segmented Selector: Government Modules vs Live Analytics
-                    _buildSegmentedSwitch(isTamil),
-                    const SizedBox(height: 14),
-
-                    if (_dashboardViewIndex == 0) ...[
-                      // Official Government Service Cards (Image 2)
-                      _buildGovernmentServiceModules(context, isTamil),
-                    ] else ...[
-                      // Analytics & Statistical Overview
-                      if (state.summary != null) ...[
-                        JurisdictionCard(summary: state.summary!),
-                        const SizedBox(height: 14),
-                        MccStatsCardGrid(summary: state.summary!),
-                        const SizedBox(height: 14),
-                        FinancialSummaryCard(summary: state.summary!),
-                      ] else ...[
-                        const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(32.0),
-                            child: CircularProgressIndicator(),
-                          ),
-                        ),
-                      ],
-                    ],
+                    // Official Government Service Cards
+                    _buildGovernmentServiceModules(context, isTamil),
                   ],
                 ),
               ),
@@ -589,117 +566,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     );
   }
 
-  /// Segmented control switching between Government Modules and Live Analytics
-  Widget _buildSegmentedSwitch(bool isTamil) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : const Color(0xFFE2E8F0),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: () => setState(() => _dashboardViewIndex = 0),
-              borderRadius: BorderRadius.circular(11),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                decoration: BoxDecoration(
-                  color: _dashboardViewIndex == 0
-                      ? (isDark ? AppColors.primary : Colors.white)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(11),
-                  boxShadow: _dashboardViewIndex == 0
-                      ? [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.06),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.account_balance_rounded,
-                      size: 16,
-                      color: _dashboardViewIndex == 0
-                          ? (_isDarkColor(isDark))
-                          : Colors.grey[600],
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      isTamil ? 'அரசு சேவைகள்' : 'Govt Modules',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: _dashboardViewIndex == 0
-                            ? (_isDarkColor(isDark))
-                            : Colors.grey[600],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: InkWell(
-              onTap: () => setState(() => _dashboardViewIndex = 1),
-              borderRadius: BorderRadius.circular(11),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                decoration: BoxDecoration(
-                  color: _dashboardViewIndex == 1
-                      ? (isDark ? AppColors.primary : Colors.white)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(11),
-                  boxShadow: _dashboardViewIndex == 1
-                      ? [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.06),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.bar_chart_rounded,
-                      size: 16,
-                      color: _dashboardViewIndex == 1
-                          ? (_isDarkColor(isDark))
-                          : Colors.grey[600],
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      isTamil ? 'நேரலை புள்ளிவிவரங்கள்' : 'Live Analytics',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: _dashboardViewIndex == 1
-                            ? (_isDarkColor(isDark))
-                            : Colors.grey[600],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Color _isDarkColor(bool isDark) {
     if (isDark) return Colors.white;
     return AppColors.primary;
@@ -717,15 +583,15 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       'door_to_door': () => _buildDoorToDoorCard(context, isTamil, isDark, user),
       'compost_units': () => _buildCompostCard(context, isTamil, isDark, user),
       'mcc_units': () => _buildMccCard(context, isTamil, isDark, user),
-      'pit_management': () => _buildPitCard(context, isTamil, isDark, user),
+      // 'pit_management': () => _buildPitCard(context, isTamil, isDark, user),
       'vermicompost_units': () => _buildVermicompostUnitCard(context, isTamil, isDark, user),
-      'vermicompost_pit_master': () => _buildVermicompostPitCard(context, isTamil, isDark, user),
+      // 'vermicompost_pit_master': () => _buildVermicompostPitCard(context, isTamil, isDark, user),
       'pwmu_units': () => _buildPwmuCard(context, isTamil, isDark, user),
       'hotspots': () => _buildHotspotCard(context, isTamil, isDark, user),
       'csc': () => _buildCscCard(context, isTamil, isDark, user),
       'scsh_units': () => _buildShedCard(context, isTamil, isDark, user),
       'dumpsites': () => _buildDumpsiteCard(context, isTamil, isDark, user),
-      'attendance': () => _buildAttendanceCard(context, isTamil, isDark, user),
+      // 'attendance': () => _buildAttendanceCard(context, isTamil, isDark, user),
     };
 
     return Column(
@@ -739,7 +605,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   }
 
   Widget _buildCompostCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('compost_units', user);
+    // final canCreate = AppModuleService.canCreate('compost_units', user);
     final canInspect = AppModuleService.canInspect('compost_units', user);
     return GovernmentCard(
       title: isTamil ? 'சமூக உரம் குழி' : 'Community Compost Pit',
@@ -749,28 +615,21 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       icon: Icons.compost_rounded,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'View Collections',
-          icon: Icons.list_alt_rounded,
-          color: AppColors.primary,
-          isDark: isDark,
-          onTap: () => CompostUnitOperationsListScreen.show(context),
-        ),
-        if (canCreate)
-          _buildActionOption(
-            label: isTamil ? 'புதிய சுழற்சி பதிவு' : 'New Entry',
-            icon: Icons.add_circle_outline_rounded,
-            color: AppColors.primary,
-            isDark: isDark,
-            onTap: () => CompostUnitOperationsListScreen.show(context),
-          ),
-        _buildActionOption(
-          label: isTamil ? 'ஆய்வுகள் பட்டியல்' : 'Inspection List',
-          icon: Icons.fact_check_rounded,
-          color: AppColors.primary,
-          isDark: isDark,
-          onTap: () => CompostUnitInspectionsListScreen.show(context),
-        ),
+        // _buildActionOption(
+        //   label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'View Collections',
+        //   icon: Icons.list_alt_rounded,
+        //   color: AppColors.primary,
+        //   isDark: isDark,
+        //   onTap: () => CompostUnitOperationsListScreen.show(context),
+        // ),
+        // if (canCreate)
+        //   _buildActionOption(
+        //     label: isTamil ? 'புதிய சுழற்சி பதிவு' : 'New Entry',
+        //     icon: Icons.add_circle_outline_rounded,
+        //     color: AppColors.primary,
+        //     isDark: isDark,
+        //     onTap: () => CompostUnitOperationsListScreen.show(context),
+        //   ),
         if (canInspect)
           _buildActionOption(
             label: isTamil ? 'புதிய ஆய்வு' : 'Create Inspection',
@@ -779,12 +638,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddCompostUnitInspectionScreen.show(context),
           ),
+        _buildActionOption(
+          label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
+          icon: Icons.fact_check_rounded,
+          color: AppColors.primary,
+          isDark: isDark,
+          onTap: () => CompostUnitInspectionsListScreen.show(context),
+        ),
       ],
     );
   }
 
   Widget _buildMccCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('mcc_units', user);
+    // final canCreate = AppModuleService.canCreate('mcc_units', user);
     final canInspect = AppModuleService.canInspect('mcc_units', user);
     const cardColor = Color(0xFF0F766E); // Spruce Teal
     return GovernmentCard(
@@ -796,28 +662,21 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardColor: cardColor,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
-          icon: Icons.list_alt_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => MccOperationsListScreen.show(context),
-        ),
-        if (canCreate)
-          _buildActionOption(
-            label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
-            icon: Icons.add_circle_outline_rounded,
-            color: cardColor,
-            isDark: isDark,
-            onTap: () => AddMccOperationSheet.show(context),
-          ),
-        _buildActionOption(
-          label: isTamil ? 'ஆய்வுகள் பட்டியல்' : 'Inspection List',
-          icon: Icons.fact_check_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => MccInspectionsListScreen.show(context),
-        ),
+        // _buildActionOption(
+        //   label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
+        //   icon: Icons.list_alt_rounded,
+        //   color: cardColor,
+        //   isDark: isDark,
+        //   onTap: () => MccOperationsListScreen.show(context),
+        // ),
+        // if (canCreate)
+        //   _buildActionOption(
+        //     label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
+        //     icon: Icons.add_circle_outline_rounded,
+        //     color: cardColor,
+        //     isDark: isDark,
+        //     onTap: () => AddMccOperationSheet.show(context),
+        //   ),
         if (canInspect)
           _buildActionOption(
             label: isTamil ? 'புதிய ஆய்வு' : 'Create Inspection',
@@ -826,6 +685,13 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddMccInspectionScreen.show(context),
           ),
+        _buildActionOption(
+          label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
+          icon: Icons.fact_check_rounded,
+          color: cardColor,
+          isDark: isDark,
+          onTap: () => MccInspectionsListScreen.show(context),
+        ),
       ],
     );
   }
@@ -862,7 +728,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   }
 
   Widget _buildShedCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('scsh_units', user);
+    // final canCreate = AppModuleService.canCreate('scsh_units', user);
     final canInspect = AppModuleService.canInspect('scsh_units', user);
     const cardColor = Color(0xFF0E526E); // Navy Blue
     return GovernmentCard(
@@ -876,35 +742,28 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardColor: cardColor,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'பதிவுகள் காண்க' : 'View Shed Records',
-          icon: Icons.visibility_outlined,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const SegregationShedListScreen(),
-              ),
-            );
-          },
-        ),
-        if (canCreate)
-          _buildActionOption(
-            label: isTamil ? 'புதிய பதிவு' : 'Record Collection',
-            icon: Icons.add_circle_outline,
-            color: cardColor,
-            isDark: isDark,
-            onTap: () => EditSegregationShedScreen.show(context),
-          ),
-        _buildActionOption(
-          label: isTamil ? 'ஆய்வுகள் பட்டியல்' : 'Inspection List',
-          icon: Icons.fact_check_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => SegregationShedInspectionsListScreen.show(context),
-        ),
+        // _buildActionOption(
+        //   label: isTamil ? 'பதிவுகள் காண்க' : 'View Shed Records',
+        //   icon: Icons.visibility_outlined,
+        //   color: cardColor,
+        //   isDark: isDark,
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(
+        //         builder: (_) => const SegregationShedListScreen(),
+        //       ),
+        //     );
+        //   },
+        // ),
+        // if (canCreate)
+        //   _buildActionOption(
+        //     label: isTamil ? 'புதிய பதிவு' : 'Record Collection',
+        //     icon: Icons.add_circle_outline,
+        //     color: cardColor,
+        //     isDark: isDark,
+        //     onTap: () => EditSegregationShedScreen.show(context),
+        //   ),
         if (canInspect)
           _buildActionOption(
             label: isTamil ? 'புதிய ஆய்வு' : 'Create Inspection',
@@ -913,6 +772,13 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddSegregationShedInspectionScreen.show(context),
           ),
+        _buildActionOption(
+          label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
+          icon: Icons.fact_check_rounded,
+          color: cardColor,
+          isDark: isDark,
+          onTap: () => SegregationShedInspectionsListScreen.show(context),
+        ),
       ],
     );
   }
@@ -951,7 +817,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   }
 
   Widget _buildVermicompostUnitCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('vermicompost_units', user);
+    // final canCreate = AppModuleService.canCreate('vermicompost_units', user);
     final canInspect = AppModuleService.canInspect('vermicompost_units', user);
     const cardColor = Color(0xFF15803D); // Forest Green
     return GovernmentCard(
@@ -965,28 +831,21 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardColor: cardColor,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
-          icon: Icons.list_alt_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => VermicompostOperationsListScreen.show(context),
-        ),
-        if (canCreate)
-          _buildActionOption(
-            label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
-            icon: Icons.add_circle_outline_rounded,
-            color: cardColor,
-            isDark: isDark,
-            onTap: () => AddVermicompostOperationSheet.show(context),
-          ),
-        _buildActionOption(
-          label: isTamil ? 'ஆய்வுகள் பட்டியல்' : 'Inspection List',
-          icon: Icons.fact_check_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => VermicompostInspectionsListScreen.show(context),
-        ),
+        // _buildActionOption(
+        //   label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
+        //   icon: Icons.list_alt_rounded,
+        //   color: cardColor,
+        //   isDark: isDark,
+        //   onTap: () => VermicompostOperationsListScreen.show(context),
+        // ),
+        // if (canCreate)
+        //   _buildActionOption(
+        //     label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
+        //     icon: Icons.add_circle_outline_rounded,
+        //     color: cardColor,
+        //     isDark: isDark,
+        //     onTap: () => AddVermicompostOperationSheet.show(context),
+        //   ),
         if (canInspect)
           _buildActionOption(
             label: isTamil ? 'புதிய ஆய்வு' : 'Create Inspection',
@@ -995,12 +854,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddVermicompostInspectionScreen.show(context),
           ),
+        _buildActionOption(
+          label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
+          icon: Icons.fact_check_rounded,
+          color: cardColor,
+          isDark: isDark,
+          onTap: () => VermicompostInspectionsListScreen.show(context),
+        ),
       ],
     );
   }
 
   Widget _buildPwmuCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('pwmu_units', user);
+    // final canCreate = AppModuleService.canCreate('pwmu_units', user);
     final canInspect = AppModuleService.canInspect('pwmu_units', user);
     const cardColor = Color(0xFF0284C7); // Blue
     return GovernmentCard(
@@ -1014,33 +880,26 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardColor: cardColor,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
-          icon: Icons.folder_open_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const PwmuOperationsListScreen(),
-            ),
-          ),
-        ),
-        if (canCreate)
-          _buildActionOption(
-            label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
-            icon: Icons.add_circle_outline_rounded,
-            color: cardColor,
-            isDark: isDark,
-            onTap: () => AddPwmuOperationScreen.show(context),
-          ),
-        _buildActionOption(
-          label: isTamil ? 'ஆய்வுகள் பட்டியல்' : 'Inspection List',
-          icon: Icons.fact_check_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => PwmuInspectionsListScreen.show(context),
-        ),
+        // _buildActionOption(
+        //   label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
+        //   icon: Icons.folder_open_rounded,
+        //   color: cardColor,
+        //   isDark: isDark,
+        //   onTap: () => Navigator.push(
+        //     context,
+        //     MaterialPageRoute(
+        //       builder: (_) => const PwmuOperationsListScreen(),
+        //     ),
+        //   ),
+        // ),
+        // if (canCreate)
+        //   _buildActionOption(
+        //     label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
+        //     icon: Icons.add_circle_outline_rounded,
+        //     color: cardColor,
+        //     isDark: isDark,
+        //     onTap: () => AddPwmuOperationScreen.show(context),
+        //   ),
         if (canInspect)
           _buildActionOption(
             label: isTamil ? 'புதிய ஆய்வு' : 'Create Inspection',
@@ -1049,13 +908,21 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddPwmuInspectionScreen.show(context),
           ),
+        _buildActionOption(
+          label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
+          icon: Icons.fact_check_rounded,
+          color: cardColor,
+          isDark: isDark,
+          onTap: () => PwmuInspectionsListScreen.show(context),
+        ),
       ],
     );
   }
 
   Widget _buildDoorToDoorCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('door_to_door', user);
+    final showCollection = AppModuleService.canAccessDoorToDoorCollection(user);
     final canInspect = AppModuleService.canInspect('door_to_door', user);
+    final isD2dOnly = AppModuleService.isDoorToDoorOnlyRole(user);
     const cardColor = Color(0xFF2563EB); // Royal Blue
     return GovernmentCard(
       title: isTamil
@@ -1068,14 +935,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardColor: cardColor,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
-          icon: Icons.view_list_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => setState(() => _currentTab = 1),
-        ),
-        if (canCreate)
+        if (showCollection)
           _buildActionOption(
             label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
             icon: Icons.add_circle_outline_rounded,
@@ -1083,19 +943,20 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddDoorToDoorSheet.show(context),
           ),
-        _buildActionOption(
-          label: isTamil ? 'ஆய்வுகள் பட்டியல்' : 'Inspection List',
-          icon: Icons.fact_check_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const DoorToDoorInspectionsListScreen(),
+        if (showCollection)
+          _buildActionOption(
+            label: isTamil ? 'செயல்பாடுகள் அறிக்கை' : 'Collections Report',
+            icon: Icons.view_list_rounded,
+            color: cardColor,
+            isDark: isDark,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const DoorToDoorListScreen(),
+              ),
             ),
           ),
-        ),
-        if (canInspect)
+        if (canInspect && !isD2dOnly)
           _buildActionOption(
             label: isTamil ? 'புதிய ஆய்வு' : 'Create Inspection',
             icon: Icons.add_task_rounded,
@@ -1103,12 +964,25 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddDoorToDoorInspectionScreen.show(context),
           ),
+        if (!isD2dOnly)
+          _buildActionOption(
+            label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
+            icon: Icons.fact_check_rounded,
+            color: cardColor,
+            isDark: isDark,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const DoorToDoorInspectionsListScreen(),
+              ),
+            ),
+          ),
       ],
     );
   }
 
   Widget _buildCscCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('csc', user);
+    // final canCreate = AppModuleService.canCreate('csc', user);
     final canInspect = AppModuleService.canInspect('csc', user);
     const cardColor = Color(0xFF0284C7); // Sky Blue
     return GovernmentCard(
@@ -1120,33 +994,26 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardColor: cardColor,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
-          icon: Icons.assignment_outlined,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const CscListScreen()),
-            );
-          },
-        ),
-        if (canCreate)
-          _buildActionOption(
-            label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
-            icon: Icons.camera_alt_outlined,
-            color: cardColor,
-            isDark: isDark,
-            onTap: () => AddCscSheet.show(context),
-          ),
-        _buildActionOption(
-          label: isTamil ? 'ஆய்வு பட்டியல்' : 'Inspection List',
-          icon: Icons.fact_check_outlined,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => CscInspectionsListScreen.show(context),
-        ),
+        // _buildActionOption(
+        //   label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
+        //   icon: Icons.assignment_outlined,
+        //   color: cardColor,
+        //   isDark: isDark,
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (_) => const CscListScreen()),
+        //     );
+        //   },
+        // ),
+        // if (canCreate)
+        //   _buildActionOption(
+        //     label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
+        //     icon: Icons.camera_alt_outlined,
+        //     color: cardColor,
+        //     isDark: isDark,
+        //     onTap: () => AddCscSheet.show(context),
+        //   ),
         if (canInspect)
           _buildActionOption(
             label: isTamil ? 'புதிய ஆய்வு' : 'Create Inspection',
@@ -1155,12 +1022,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddCscInspectionScreen.show(context),
           ),
+        _buildActionOption(
+          label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
+          icon: Icons.fact_check_outlined,
+          color: cardColor,
+          isDark: isDark,
+          onTap: () => CscInspectionsListScreen.show(context),
+        ),
       ],
     );
   }
 
   Widget _buildHotspotCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('hotspots', user);
+    // final canCreate = AppModuleService.canCreate('hotspots', user);
     final canInspect = AppModuleService.canInspect('hotspots', user);
     const cardColor = Color(0xFFD97706); // Amber
     return GovernmentCard(
@@ -1174,35 +1048,28 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardColor: cardColor,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
-          icon: Icons.location_on_outlined,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const HotspotCleaningListScreen(),
-              ),
-            );
-          },
-        ),
-        if (canCreate)
-          _buildActionOption(
-            label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
-            icon: Icons.add_a_photo_outlined,
-            color: cardColor,
-            isDark: isDark,
-            onTap: () => AddHotspotCleaningSheet.show(context),
-          ),
-        _buildActionOption(
-          label: isTamil ? 'ஆய்வு பட்டியல்' : 'Inspection List',
-          icon: Icons.fact_check_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () => HotspotInspectionsListScreen.show(context),
-        ),
+        // _buildActionOption(
+        //   label: isTamil ? 'செயல்பாடுகள் பட்டியல்' : 'Collections List',
+        //   icon: Icons.location_on_outlined,
+        //   color: cardColor,
+        //   isDark: isDark,
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(
+        //         builder: (_) => const HotspotCleaningListScreen(),
+        //       ),
+        //     );
+        //   },
+        // ),
+        // if (canCreate)
+        //   _buildActionOption(
+        //     label: isTamil ? 'புதிய செயல்பாடு' : 'Create Collection',
+        //     icon: Icons.add_a_photo_outlined,
+        //     color: cardColor,
+        //     isDark: isDark,
+        //     onTap: () => AddHotspotCleaningSheet.show(context),
+        //   ),
         if (canInspect)
           _buildActionOption(
             label: isTamil ? 'புதிய ஆய்வு' : 'Create Inspection',
@@ -1211,12 +1078,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             isDark: isDark,
             onTap: () => AddHotspotInspectionScreen.show(context),
           ),
+        _buildActionOption(
+          label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
+          icon: Icons.fact_check_rounded,
+          color: cardColor,
+          isDark: isDark,
+          onTap: () => HotspotInspectionsListScreen.show(context),
+        ),
       ],
     );
   }
 
   Widget _buildDumpsiteCard(BuildContext context, bool isTamil, bool isDark, UserEntity? user) {
-    final canCreate = AppModuleService.canCreate('dumpsites', user);
+    // final canCreate = AppModuleService.canCreate('dumpsites', user);
     final canInspect = AppModuleService.canInspect('dumpsites', user);
     const cardColor = Color(0xFF15803D); // Emerald Green
     return GovernmentCard(
@@ -1228,30 +1102,38 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       cardColor: cardColor,
       actionsAxis: Axis.vertical,
       actions: [
-        _buildActionOption(
-          label: isTamil ? 'தூய்மை பணிகள் பட்டியல்' : 'Cleanings List',
-          icon: Icons.list_alt_rounded,
-          color: cardColor,
-          isDark: isDark,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const DumpsiteCleaningsListScreen(),
-              ),
-            );
-          },
-        ),
-        if (canCreate)
+        // _buildActionOption(
+        //   label: isTamil ? 'தூய்மை பணிகள் பட்டியல்' : 'Cleanings List',
+        //   icon: Icons.list_alt_rounded,
+        //   color: cardColor,
+        //   isDark: isDark,
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(
+        //         builder: (_) => const DumpsiteCleaningsListScreen(),
+        //       ),
+        //     );
+        //   },
+        // ),
+        // if (canCreate)
+        //   _buildActionOption(
+        //     label: isTamil ? 'புதிய தூய்மை பதிவு' : 'Record Cleaning',
+        //     icon: Icons.add_task_rounded,
+        //     color: cardColor,
+        //     isDark: isDark,
+        //     onTap: () => AddDumpsiteCleaningSheet.show(context),
+        //   ),
+        if (canInspect)
           _buildActionOption(
-            label: isTamil ? 'புதிய தூய்மை பதிவு' : 'Record Cleaning',
-            icon: Icons.add_task_rounded,
-            color: cardColor,
+            label: isTamil ? 'புதிய ஆய்வு பதிவு' : 'Create Inspection',
+            icon: Icons.add_a_photo_outlined,
+            color: const Color(0xFF0284C7),
             isDark: isDark,
-            onTap: () => AddDumpsiteCleaningSheet.show(context),
+            onTap: () => AddDumpsiteInspectionSheet.show(context),
           ),
         _buildActionOption(
-          label: isTamil ? 'ஆய்வுகள் பட்டியல்' : 'Inspections List',
+          label: isTamil ? 'ஆய்வு அறிக்கை' : 'Inspection Report',
           icon: Icons.fact_check_outlined,
           color: const Color(0xFF0284C7),
           isDark: isDark,
@@ -1264,14 +1146,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             );
           },
         ),
-        if (canInspect)
-          _buildActionOption(
-            label: isTamil ? 'புதிய ஆய்வு பதிவு' : 'Record Inspection',
-            icon: Icons.add_a_photo_outlined,
-            color: const Color(0xFF0284C7),
-            isDark: isDark,
-            onTap: () => AddDumpsiteInspectionSheet.show(context),
-          ),
       ],
     );
   }
@@ -1356,8 +1230,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   Widget _buildBottomBar(BuildContext context) {
     final iconList = <IconData>[
       Icons.home_rounded,
-      Icons.local_shipping_outlined,
-      Icons.assignment_turned_in_outlined,
+      // Icons.local_shipping_outlined,
+      // Icons.assignment_turned_in_outlined,
       Icons.person_outline,
     ];
 

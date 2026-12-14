@@ -298,6 +298,11 @@ class _CompostUnitInspectionsListScreenState
       backgroundColor:
           isDark ? AppColors.darkBackground : const Color(0xFFF1F5F9),
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           isTamil ? 'உர அலகு ஆய்வுகள்' : 'Compost Unit Inspections',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),

@@ -31,3 +31,15 @@ class GetCurrentUserUseCase {
     return repository.getCurrentUser();
   }
 }
+
+class UpdateProfileUseCase {
+  final AuthRepository repository;
+  UpdateProfileUseCase(this.repository);
+
+  Future<Result<UserEntity>> call({
+    required String fullName,
+    required String phone,
+  }) {
+    return repository.updateProfile(fullName: fullName, phone: phone);
+  }
+}

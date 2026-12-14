@@ -43,8 +43,8 @@ class _SplashPageState extends State<SplashPage>
 
     _controller.forward();
 
-    // Trigger Config fetch so that config is fetched and stored in local Hive DB on splash screen
-    context.read<ConfigBloc>().add(LoadConfigRequested());
+    // Trigger Config fetch on every splash screen so master configurations stay up to date in Hive DB
+    context.read<ConfigBloc>().add(RefetchConfigRequested());
 
     // Check auth status after splash delay, seamlessly supporting offline mode
     Future.delayed(const Duration(milliseconds: 1800), () {

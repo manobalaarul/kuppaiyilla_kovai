@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/localization/language_bloc/language_bloc.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
+import '../../../config/presentation/bloc/config_bloc.dart';
 import '../../domain/entities/dumpsite_inspection_entity.dart';
 import '../bloc/dumpsite_bloc.dart';
 import '../bloc/dumpsite_event.dart';
@@ -28,14 +30,8 @@ class _DumpsiteInspectionsListScreenState
   }
 
   Color _statusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'cleaned':
-        return const Color(0xFF15803D);
-      case 'needs_attention':
-        return const Color(0xFFD97706);
-      default:
-        return const Color(0xFFDC2626);
-    }
+    final cfg = ConfigBloc.findInspectionStatus(status);
+    return badgeColorFromConfig(cfg?.badgeColor, status);
   }
 
   @override
@@ -45,6 +41,11 @@ class _DumpsiteInspectionsListScreenState
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           isTamil
               ? 'குப்பை கொட்டும் இட ஆய்வுகள்'

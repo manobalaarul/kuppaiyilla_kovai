@@ -988,6 +988,11 @@ class _AddDoorToDoorSheetState extends State<AddDoorToDoorSheet> {
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -237,6 +237,11 @@ class _MccInspectionsListScreenState extends State<MccInspectionsListScreen> {
               backgroundColor: const Color(0xFF15803D), // Forest green
               elevation: 0,
               iconTheme: const IconThemeData(color: Colors.white),
+              leading: IconButton(
+                tooltip: isTamil ? 'பின்னே' : 'Back',
+                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              ),
               title: Row(
                 children: [
                   const TamilNaduGovEmblem(size: 26),
@@ -268,18 +273,18 @@ class _MccInspectionsListScreenState extends State<MccInspectionsListScreen> {
                 ],
               ),
               actions: [
-                IconButton(
-                  icon: const Icon(Icons.compost_rounded, color: Colors.white),
-                  tooltip: isTamil ? 'செயல்பாடுகள்' : 'Operations',
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MccOperationsListScreen(),
-                      ),
-                    );
-                  },
-                ),
+                // IconButton(
+                //   icon: const Icon(Icons.compost_rounded, color: Colors.white),
+                //   tooltip: isTamil ? 'செயல்பாடுகள்' : 'Operations',
+                //   onPressed: () {
+                //     Navigator.pushReplacement(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (_) => const MccOperationsListScreen(),
+                //       ),
+                //     );
+                //   },
+                // ),
                 IconButton(
                   icon: const Icon(Icons.refresh, color: Colors.white),
                   tooltip: isTamil ? 'புதுப்பி' : 'Refresh',

@@ -23,6 +23,18 @@ class AuthLoginRequested extends AuthEvent {
 
 class AuthLogoutRequested extends AuthEvent {}
 
+class AuthUpdateProfileRequested extends AuthEvent {
+  final String fullName;
+  final String phone;
+  const AuthUpdateProfileRequested({
+    required this.fullName,
+    required this.phone,
+  });
+
+  @override
+  List<Object?> get props => [fullName, phone];
+}
+
 // States
 abstract class AuthState extends Equatable {
   const AuthState();
@@ -57,11 +69,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LoginUseCase loginUseCase;
   final LogoutUseCase logoutUseCase;
   final GetCurrentUserUseCase getCurrentUserUseCase;
+  final UpdateProfileUseCase updateProfileUseCase;
 
   AuthBloc({
     required this.loginUseCase,
     required this.logoutUseCase,
     required this.getCurrentUserUseCase,
+    required this.updateProfileUseCase,
   }) : super(AuthInitial()) {
     on<AuthCheckStatusRequested>((event, emit) async {
       emit(AuthLoading());
@@ -94,6 +108,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthLoading());
       await logoutUseCase();
       emit(Unauthenticated());
+    });
+
+    on<AuthUpdateProfileRequested>((event, emit) async {
+      final previousState = state;
+      emit(AuthLoading());
+      final result = await updateProfileUseCase(
+        fullName: event.fullName,
+        phone: event.phone,
+      );
+      result.when(
+        success: (user) => emit(Authenticated(user)),
+        failure: (failure) {
+          emit(AuthError(failure.message));
+          if (previousState is Authenticated) {
+            emit(previousState);
+          }
+        },
+      );
     });
   }
 }

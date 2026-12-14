@@ -67,10 +67,9 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
     AppThemeColor? initialScheme,
     SharedPreferences? prefs,
   })  : _prefs = prefs,
-        super(ThemeState(
-          _loadSavedMode(prefs, initialMode ?? ThemeMode.light),
-          colorScheme:
-              _loadSavedScheme(prefs) ?? initialScheme ?? AppThemeColor.skyBlue,
+        super(const ThemeState(
+          ThemeMode.light,
+          colorScheme: AppThemeColor.skyBlue,
         )) {
     // Keep AppColors.activeScheme synchronized with current state
     AppColors.activeScheme = state.schemeData;

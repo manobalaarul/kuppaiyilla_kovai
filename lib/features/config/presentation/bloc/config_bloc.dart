@@ -73,6 +73,19 @@ class ConfigError extends ConfigState {
 
 // Bloc
 class ConfigBloc extends Bloc<ConfigEvent, ConfigState> {
+  static AppConfigModel? currentConfig;
+
+  static ConfigStatusItem? findInspectionStatus(String key) {
+    final normalized = key.toLowerCase().trim();
+    final statuses = currentConfig?.inspectionStatuses ?? const [];
+    for (final item in statuses) {
+      if (item.key.toLowerCase().trim() == normalized) {
+        return item;
+      }
+    }
+    return null;
+  }
+
   final ConfigRepository configRepository;
 
   ConfigBloc({required this.configRepository}) : super(ConfigInitial()) {
@@ -94,6 +107,7 @@ class ConfigBloc extends Bloc<ConfigEvent, ConfigState> {
     );
 
     if (result is Success<AppConfigModel>) {
+      ConfigBloc.currentConfig = result.data;
       emit(
         ConfigLoaded(
           config: result.data,
@@ -129,6 +143,7 @@ class ConfigBloc extends Bloc<ConfigEvent, ConfigState> {
     );
 
     if (result is Success<AppConfigModel>) {
+      ConfigBloc.currentConfig = result.data;
       emit(
         ConfigLoaded(
           config: result.data,

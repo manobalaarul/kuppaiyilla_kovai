@@ -11,6 +11,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/network/result.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
@@ -85,28 +86,25 @@ class _AddDoorToDoorInspectionScreenState
           widget.collectionId.toString().isNotEmpty) ||
       widget.collection != null;
 
-  String _inspectionStatus = 'waste_collected';
+  String _inspectionStatus = 'cleaned';
   File? _inspectionPhoto;
   bool _isSubmitting = false;
 
-  static const List<ConfigDoorToDoorInspectionStatus> _fallbackStatusOptions = [
-    ConfigDoorToDoorInspectionStatus(
-      id: 1,
-      operationType: 'door_to_door',
-      statusCode: 'waste_collected',
-      statusName: 'Waste Collected',
+  static const List<ConfigStatusItem> _fallbackStatusOptions = [
+    ConfigStatusItem(
+      key: 'cleaned',
+      value: 'Cleaned',
+      badgeColor: 'success',
     ),
-    ConfigDoorToDoorInspectionStatus(
-      id: 2,
-      operationType: 'door_to_door',
-      statusCode: 'waste _collected _improperly',
-      statusName: 'Waste Collected Improperly',
+    ConfigStatusItem(
+      key: 'needs_attention',
+      value: 'Needs Attention',
+      badgeColor: 'warning',
     ),
-    ConfigDoorToDoorInspectionStatus(
-      id: 3,
-      operationType: 'door_to_door',
-      statusCode: 'need_to_collect_waste',
-      statusName: 'Need to Collect Waste',
+    ConfigStatusItem(
+      key: 'not_cleaned',
+      value: 'Not Cleaned',
+      badgeColor: 'danger',
     ),
   ];
 
@@ -389,13 +387,13 @@ class _AddDoorToDoorInspectionScreenState
     final configState = context.watch<ConfigBloc>().state;
     final config = configState is ConfigLoaded ? configState.config : null;
     final statusList =
-        (config != null && config.doorToDoorInspectionStatus.isNotEmpty)
-        ? config.doorToDoorInspectionStatus
+        (config != null && config.inspectionStatuses.isNotEmpty)
+        ? config.inspectionStatuses
         : _fallbackStatusOptions;
 
-    if (!statusList.any((s) => s.statusCode == _inspectionStatus)) {
+    if (!statusList.any((s) => s.key == _inspectionStatus)) {
       if (statusList.isNotEmpty) {
-        _inspectionStatus = statusList.first.statusCode;
+        _inspectionStatus = statusList.first.key;
       }
     }
 
@@ -404,6 +402,11 @@ class _AddDoorToDoorInspectionScreenState
           ? AppColors.darkBackground
           : const Color(0xFFF4F6F9),
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           isTamil
               ? 'கதவு தோறும் ஆய்வு (Inspection)'
@@ -555,95 +558,77 @@ class _AddDoorToDoorInspectionScreenState
             validator: (v) => v == null ? 'Select district' : null,
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFieldLabel(
-                      isTamil ? 'வட்டாரம் *' : 'Block Name *',
-                      isDark,
+          _buildFieldLabel(
+            isTamil ? 'வட்டாரம் *' : 'Block Name *',
+            isDark,
+          ),
+          DropdownButtonFormField<String>(
+            value: blocks.any((b) => b.blockCode == _selectedBlockCode)
+                ? _selectedBlockCode
+                : null,
+            isExpanded: true,
+            decoration: _inputDecoration(isDark),
+            hint: Text(isTamil ? '-- வட்டாரம் --' : '-- Choose Block --'),
+            items: blocks
+                .map(
+                  (b) => DropdownMenuItem(
+                    value: b.blockCode,
+                    child: Text(
+                      b.getName(lang),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13),
                     ),
-                    DropdownButtonFormField<String>(
-                      value:
-                          blocks.any((b) => b.blockCode == _selectedBlockCode)
-                          ? _selectedBlockCode
-                          : null,
-                      isExpanded: true,
-                      decoration: _inputDecoration(isDark),
-                      hint: const Text('-- Choose Block --'),
-                      items: blocks
-                          .map(
-                            (b) => DropdownMenuItem(
-                              value: b.blockCode,
-                              child: Text(
-                                b.getName(lang),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (val) {
-                        setState(() {
-                          _selectedBlockCode = val;
-                          final pList = (config?.panchayats ?? [])
-                              .where((p) => p.blockCode == val)
-                              .toList();
-                          _selectedPanchayatCode = pList.isNotEmpty
-                              ? pList.first.panchayatCode
-                              : null;
-                        });
-                        _fetchHabitationsForPanchayat(
-                          _selectedPanchayatCode,
-                          config,
-                        );
-                      },
-                      validator: (v) => v == null ? 'Select block' : null,
+                  ),
+                )
+                .toList(),
+            onChanged: (val) {
+              setState(() {
+                _selectedBlockCode = val;
+                final pList = (config?.panchayats ?? [])
+                    .where((p) => p.blockCode == val)
+                    .toList();
+                _selectedPanchayatCode = pList.isNotEmpty
+                    ? pList.first.panchayatCode
+                    : null;
+              });
+              _fetchHabitationsForPanchayat(
+                _selectedPanchayatCode,
+                config,
+              );
+            },
+            validator: (v) => v == null ? 'Select block' : null,
+          ),
+          const SizedBox(height: 12),
+          _buildFieldLabel(
+            isTamil ? 'ஊராட்சி *' : 'Panchayat Name *',
+            isDark,
+          ),
+          DropdownButtonFormField<String>(
+            value: panchayats.any(
+                  (p) => p.panchayatCode == _selectedPanchayatCode,
+                )
+                ? _selectedPanchayatCode
+                : null,
+            isExpanded: true,
+            decoration: _inputDecoration(isDark),
+            hint: Text(isTamil ? '-- ஊராட்சி --' : '-- Choose Panchayat --'),
+            items: panchayats
+                .map(
+                  (p) => DropdownMenuItem(
+                    value: p.panchayatCode,
+                    child: Text(
+                      p.getName(lang),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFieldLabel(
-                      isTamil ? 'ஊராட்சி *' : 'Panchayat Name *',
-                      isDark,
-                    ),
-                    DropdownButtonFormField<String>(
-                      value:
-                          panchayats.any(
-                            (p) => p.panchayatCode == _selectedPanchayatCode,
-                          )
-                          ? _selectedPanchayatCode
-                          : null,
-                      isExpanded: true,
-                      decoration: _inputDecoration(isDark),
-                      hint: const Text('-- Choose Panchayat --'),
-                      items: panchayats
-                          .map(
-                            (p) => DropdownMenuItem(
-                              value: p.panchayatCode,
-                              child: Text(
-                                p.getName(lang),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (val) {
-                        setState(() => _selectedPanchayatCode = val);
-                        _fetchHabitationsForPanchayat(val, config);
-                      },
-                      validator: (v) => v == null ? 'Select panchayat' : null,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                )
+                .toList(),
+            onChanged: (val) {
+              setState(() => _selectedPanchayatCode = val);
+              _fetchHabitationsForPanchayat(val, config);
+            },
+            validator: (v) => v == null ? 'Select panchayat' : null,
           ),
           const SizedBox(height: 12),
           Row(
@@ -965,7 +950,7 @@ class _AddDoorToDoorInspectionScreenState
   Widget _buildInspectionFormCard(
     bool isTamil,
     bool isDark,
-    List<ConfigDoorToDoorInspectionStatus> statusList,
+    List<ConfigStatusItem> statusList,
   ) {
     return Container(
       decoration: BoxDecoration(
@@ -1014,15 +999,11 @@ class _AddDoorToDoorInspectionScreenState
           TextFormField(
             controller: _dateController,
             readOnly: true,
-            onTap: _selectDate,
             decoration: _inputDecoration(isDark).copyWith(
-              suffixIcon: IconButton(
-                icon: Icon(
-                  Icons.calendar_month_outlined,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
-                onPressed: _selectDate,
+              suffixIcon: Icon(
+                Icons.calendar_month_outlined,
+                color: AppColors.primary,
+                size: 20,
               ),
             ),
             validator: (v) =>
@@ -1046,32 +1027,29 @@ class _AddDoorToDoorInspectionScreenState
           ),
           const SizedBox(height: 16),
 
-          // 2. Inspection Status Dropdown (door_to_door_inspection_status from config)
+          // 2. Inspection Status Selector (inspection_status from config)
           _buildFieldLabel(
             isTamil
                 ? 'ஆய்வு நிலை (Inspection Status) *'
                 : 'Inspection Status *',
             isDark,
           ),
-          DropdownButtonFormField<String>(
-            value: _inspectionStatus,
-            isExpanded: true,
-            dropdownColor: isDark ? AppColors.darkSurface : Colors.white,
-            decoration: _inputDecoration(isDark),
-            items: statusList.map((opt) {
-              final label = _getInspectionStatusLabel(opt, isTamil);
-              return DropdownMenuItem<String>(
-                value: opt.statusCode,
-                child: Text(label, overflow: TextOverflow.ellipsis),
-              );
-            }).toList(),
-            onChanged: (val) {
-              if (val != null) {
-                setState(() => _inspectionStatus = val);
-              }
-            },
-            validator: (v) =>
-                v == null || v.isEmpty ? 'Please select status' : null,
+          const SizedBox(height: 6),
+          InspectionStatusSelector(
+            options: statusList
+                .map(
+                  (opt) => InspectionStatusOption(
+                    value: opt.key,
+                    label: _getInspectionStatusLabel(opt, isTamil),
+                    description: '',
+                    color: badgeColorFromConfig(opt.badgeColor, opt.key),
+                    icon: iconForStatusKey(opt.key, opt.badgeColor),
+                  ),
+                )
+                .toList(),
+            selectedValue: _inspectionStatus,
+            isDark: isDark,
+            onChanged: (val) => setState(() => _inspectionStatus = val),
           ),
           const SizedBox(height: 16),
 
@@ -1252,19 +1230,19 @@ class _AddDoorToDoorInspectionScreenState
   }
 
   String _getInspectionStatusLabel(
-    ConfigDoorToDoorInspectionStatus opt,
+    ConfigStatusItem opt,
     bool isTamil,
   ) {
-    if (!isTamil) return opt.statusName;
-    final normalized = opt.statusCode.toLowerCase().replaceAll(' ', '');
-    if (normalized == 'waste_collected') {
-      return 'கழிவு சேகரிக்கப்பட்டது (${opt.statusName})';
-    } else if (normalized.contains('improperly')) {
-      return 'முறையற்ற கழிவு சேகரிப்பு (${opt.statusName})';
-    } else if (normalized.contains('need_to_collect')) {
-      return 'கழிவு சேகரிக்கப்பட வேண்டும் (${opt.statusName})';
+    if (!isTamil) return opt.value;
+    final normalized = opt.key.toLowerCase().trim();
+    if (normalized == 'cleaned') {
+      return 'சுத்தம் செய்யப்பட்டது';
+    } else if (normalized == 'needs_attention') {
+      return 'கவனம் தேவைப்படுகிறது';
+    } else if (normalized == 'not_cleaned') {
+      return 'சுத்தம் செய்யப்படவில்லை';
     }
-    return opt.statusName;
+    return opt.value;
   }
 
   void _showFullImageDialog(String imageUrl) {

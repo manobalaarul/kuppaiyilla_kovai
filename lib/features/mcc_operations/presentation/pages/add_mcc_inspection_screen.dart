@@ -10,6 +10,7 @@ import '../../../../core/di/injection_container.dart' as di;
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/network/result.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
 import '../../domain/entities/mcc_inspection_entity.dart';
@@ -339,6 +340,11 @@ class _AddMccInspectionScreenState extends State<AddMccInspectionScreen> {
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : const Color(0xFFF1F5F9),
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: isTamil ? 'பின்னே' : 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(
           title,
           style: const TextStyle(
@@ -828,7 +834,7 @@ class _AddMccInspectionScreenState extends State<AddMccInspectionScreen> {
           ),
           const SizedBox(height: 6),
           InkWell(
-            onTap: _selectDate,
+            onTap: null,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
@@ -867,96 +873,35 @@ class _AddMccInspectionScreenState extends State<AddMccInspectionScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Column(
-            children: _statuses.map((s) {
-              final isSelected = _selectedStatus == s.key;
-              final col = _getStatusColor(s.key);
-              return Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? col.withValues(alpha: 0.1)
-                      : (isDark ? const Color(0xFF1E293B) : Colors.white),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isSelected
-                        ? col
-                        : (isDark ? Colors.white12 : Colors.grey[300]!),
-                    width: isSelected ? 1.5 : 1,
-                  ),
-                ),
-                child: RadioListTile<String>(
-                  value: s.key,
-                  groupValue: _selectedStatus,
-                  activeColor: col,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                  onChanged: (val) {
-                    if (val != null) {
-                      setState(() => _selectedStatus = val);
-                    }
-                  },
-                  title: Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: col,
-                          shape: BoxShape.circle,
+          Builder(
+            builder: (context) {
+              final configState = context.watch<ConfigBloc>().state;
+              final configStatuses = configState is ConfigLoaded
+                  ? configState.config.inspectionStatuses
+                  : const <ConfigStatusItem>[];
+              final options = configStatuses.isNotEmpty
+                  ? configStatuses
+                      .map(InspectionStatusOption.fromConfigItem)
+                      .toList()
+                  : _statuses
+                      .map(
+                        (s) => InspectionStatusOption(
+                          value: s.key,
+                          label: s.value,
+                          description: s.description ?? '',
+                          color: _getStatusColor(s.key),
+                          icon: iconForStatusKey(s.key, null),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          s.value,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                      )
+                      .toList();
+              return InspectionStatusSelector(
+                options: options,
+                selectedValue: _selectedStatus,
+                isDark: isDark,
+                onChanged: (val) => setState(() => _selectedStatus = val),
               );
-            }).toList(),
+            },
           ),
-          if (statusOption?.description != null) ...[
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: _getStatusColor(_selectedStatus).withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: _getStatusColor(_selectedStatus).withValues(alpha: 0.25),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 16,
-                    color: _getStatusColor(_selectedStatus),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      statusOption!.description!,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ],
       ),
     );

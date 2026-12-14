@@ -10,6 +10,7 @@ import '../../../../core/di/injection_container.dart' as di;
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/network/result.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
@@ -418,6 +419,11 @@ class _AddDumpsiteInspectionSheetState
       },
       child: Scaffold(
         appBar: AppBar(
+          leading: IconButton(
+            tooltip: isTamil ? 'பின்னே' : 'Back',
+            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
           title: Text(
             isEdit
                 ? (isTamil
@@ -509,6 +515,15 @@ class _AddDumpsiteInspectionSheetState
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text(
+                          isTamil ? 'மாவட்டம் *' : 'District Name *',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? Colors.white70 : const Color(0xFF334155),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           value: districts.any(
                                 (d) => d.districtCode == _selectedDistrictCode,
@@ -517,12 +532,15 @@ class _AddDumpsiteInspectionSheetState
                               : null,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: isTamil
-                                ? 'மாவட்டம் *'
-                                : 'District Name *',
                             hintText: isTamil
                                 ? '-- மாவட்டம் --'
                                 : '-- Choose District --',
+                            filled: true,
+                            fillColor: isDark ? const Color(0xFF2D3748) : Colors.white,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -534,6 +552,7 @@ class _AddDumpsiteInspectionSheetState
                                   child: Text(
                                     d.getName(lang),
                                     overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13),
                                   ),
                                 ),
                               )
@@ -561,6 +580,15 @@ class _AddDumpsiteInspectionSheetState
                           },
                         ),
                         const SizedBox(height: 12),
+                        Text(
+                          isTamil ? 'வட்டாரம் *' : 'Block Name *',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? Colors.white70 : const Color(0xFF334155),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           value: blocks.any(
                                 (b) => b.blockCode == _selectedBlockCode,
@@ -569,12 +597,15 @@ class _AddDumpsiteInspectionSheetState
                               : null,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: isTamil
-                                ? 'வட்டாரம் *'
-                                : 'Block Name *',
                             hintText: isTamil
                                 ? '-- வட்டாரம் --'
                                 : '-- Choose Block --',
+                            filled: true,
+                            fillColor: isDark ? const Color(0xFF2D3748) : Colors.white,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -586,6 +617,7 @@ class _AddDumpsiteInspectionSheetState
                                   child: Text(
                                     b.getName(lang),
                                     overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13),
                                   ),
                                 ),
                               )
@@ -605,6 +637,15 @@ class _AddDumpsiteInspectionSheetState
                           },
                         ),
                         const SizedBox(height: 12),
+                        Text(
+                          isTamil ? 'ஊராட்சி *' : 'Panchayat Name *',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? Colors.white70 : const Color(0xFF334155),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           value: panchayats.any(
                                 (p) =>
@@ -614,12 +655,15 @@ class _AddDumpsiteInspectionSheetState
                               : null,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: isTamil
-                                ? 'ஊராட்சி *'
-                                : 'Panchayat Name *',
                             hintText: isTamil
                                 ? '-- ஊராட்சி --'
                                 : '-- Choose Panchayat --',
+                            filled: true,
+                            fillColor: isDark ? const Color(0xFF2D3748) : Colors.white,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -631,6 +675,7 @@ class _AddDumpsiteInspectionSheetState
                                   child: Text(
                                     p.getName(lang),
                                     overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13),
                                   ),
                                 ),
                               )
@@ -702,48 +747,71 @@ class _AddDumpsiteInspectionSheetState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    DropdownButtonFormField<String>(
-                      value: const [
-                        'cleaned',
-                        'needs_attention',
-                        'not_cleaned',
-                      ].contains(_inspectionStatus)
-                          ? _inspectionStatus
-                          : 'cleaned',
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: isTamil
-                            ? 'ஆய்வு நிலை *'
-                            : 'Inspection Status *',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                    Text(
+                      isTamil ? 'ஆய்வு நிலை *' : 'Inspection Status *',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
                       ),
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'cleaned',
-                          child: Text(
-                            'Cleaned (Dump site is cleared & maintained)',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'needs_attention',
-                          child: Text(
-                            'Needs Attention (Partial / Follow-up needed)',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'not_cleaned',
-                          child: Text(
-                            'Not Cleaned (Waste still present)',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                      onChanged: (val) =>
-                          setState(() => _inspectionStatus = val ?? 'cleaned'),
+                    ),
+                    const SizedBox(height: 8),
+                    Builder(
+                      builder: (context) {
+                        final configState = context.watch<ConfigBloc>().state;
+                        final configStatuses = configState is ConfigLoaded
+                            ? configState.config.inspectionStatuses
+                            : const <ConfigStatusItem>[];
+                        final options = configStatuses.isNotEmpty
+                            ? configStatuses
+                                .map(InspectionStatusOption.fromConfigItem)
+                                .toList()
+                            : [
+                                InspectionStatusOption(
+                                  value: 'cleaned',
+                                  label: isTamil
+                                      ? 'சுத்தம் செய்யப்பட்டது (Cleaned)'
+                                      : 'Cleaned',
+                                  description: isTamil
+                                      ? 'குப்பை கொட்டும் இடம் சுத்தமாக உள்ளது.'
+                                      : 'Dump site is cleared & maintained.',
+                                  color: badgeColorFromConfig('success', 'cleaned'),
+                                  icon: iconForStatusKey('cleaned', 'success'),
+                                ),
+                                InspectionStatusOption(
+                                  value: 'needs_attention',
+                                  label: isTamil
+                                      ? 'கவனம் தேவை (Needs Attention)'
+                                      : 'Needs Attention',
+                                  description: isTamil
+                                      ? 'பகுதி சுத்தம் / பின்தொடர்தல் தேவை.'
+                                      : 'Partial / Follow-up needed.',
+                                  color: badgeColorFromConfig(
+                                      'warning', 'needs_attention'),
+                                  icon: iconForStatusKey(
+                                      'needs_attention', 'warning'),
+                                ),
+                                InspectionStatusOption(
+                                  value: 'not_cleaned',
+                                  label: isTamil
+                                      ? 'சுத்தம் செய்யப்படவில்லை (Not Cleaned)'
+                                      : 'Not Cleaned',
+                                  description: isTamil
+                                      ? 'குப்பை இன்னும் உள்ளது.'
+                                      : 'Waste still present.',
+                                  color:
+                                      badgeColorFromConfig('danger', 'not_cleaned'),
+                                  icon: iconForStatusKey(
+                                      'not_cleaned', 'danger'),
+                                ),
+                              ];
+                        return InspectionStatusSelector(
+                          options: options,
+                          selectedValue: _inspectionStatus,
+                          isDark: isDark,
+                          onChanged: (val) =>
+                              setState(() => _inspectionStatus = val),
+                        );
+                      },
                     ),
                     const SizedBox(height: 12),
 

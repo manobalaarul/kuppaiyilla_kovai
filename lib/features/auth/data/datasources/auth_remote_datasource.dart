@@ -12,6 +12,10 @@ abstract class AuthRemoteDataSource {
   Future<UserModel> login({required String username, required String password});
   Future<void> logout();
   Future<UserModel?> getCurrentUser();
+  Future<UserModel> updateProfile({
+    required String fullName,
+    required String phone,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -139,5 +143,70 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     } catch (_) {}
 
     return cachedUser;
+  }
+
+  @override
+  Future<UserModel> updateProfile({
+    required String fullName,
+    required String phone,
+  }) async {
+    final trimmedName = fullName.trim();
+    final trimmedPhone = phone.trim();
+
+    if (trimmedName.isEmpty) {
+      throw const ValidationFailure('Name is required');
+    }
+    if (trimmedPhone.isEmpty || trimmedPhone.length < 10) {
+      throw const ValidationFailure('Valid phone number is required');
+    }
+
+    final token = sharedPreferences.getString(HttpApiService.tokenKey);
+    UserModel? cachedUser;
+    final cached = sharedPreferences.getString(_userKey);
+    if (cached != null) {
+      try {
+        final map = jsonDecode(cached) as Map<String, dynamic>;
+        cachedUser = UserModel.fromJson(map, explicitToken: token);
+      } catch (_) {}
+    }
+
+    final payload = {
+      'name': trimmedName,
+      'phone': trimmedPhone,
+    };
+
+    Result<Map<String, dynamic>> res = await apiService.put(
+      ApiEndpoints.profile,
+      data: payload,
+    );
+    if (res is FailureResult<Map<String, dynamic>>) {
+      res = await apiService.post(ApiEndpoints.profile, data: payload);
+    }
+
+    if (res is Success<Map<String, dynamic>>) {
+      final updatedUser = UserModel.fromJson(
+        res.data,
+        explicitToken: token ?? cachedUser?.token,
+        explicitRole: cachedUser?.roleModel,
+        explicitPermissions: cachedUser?.permissions.isNotEmpty == true
+            ? cachedUser!.permissions
+            : null,
+        explicitPermissionsMap: cachedUser?.permissionsMap.isNotEmpty == true
+            ? cachedUser!.permissionsMap
+            : null,
+        explicitPermissionKeys: cachedUser?.permissionKeys.isNotEmpty == true
+            ? cachedUser!.permissionKeys
+            : null,
+      );
+      await sharedPreferences.setString(
+        _userKey,
+        jsonEncode(updatedUser.toJson()),
+      );
+      return updatedUser;
+    } else if (res is FailureResult<Map<String, dynamic>>) {
+      throw res.failure;
+    }
+
+    throw const ServerFailure('Unable to update profile. Please try again.');
   }
 }

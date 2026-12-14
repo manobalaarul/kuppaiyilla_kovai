@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/localization/language_bloc/language_bloc.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
@@ -58,6 +59,7 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
   late CscEntity? _selectedCsc;
   String? _selectedDistrictCode;
   String? _selectedBlockCode;
+  String? _selectedPanchayatCode;
   late TextEditingController _officerController;
   late DateTime _inspectionDate;
   String? _inspectionStatus;
@@ -86,6 +88,9 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
       officerName = authState.user.fullName.isNotEmpty
           ? authState.user.fullName
           : authState.user.username;
+      _selectedDistrictCode ??= authState.user.districtCode;
+      _selectedBlockCode ??= authState.user.blockCode;
+      _selectedPanchayatCode ??= authState.user.panchayatCode;
     }
     _officerController = TextEditingController(text: officerName);
     _inspectionStatus = _fallbackInspectionStatuses.first.key;
@@ -323,6 +328,14 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                   b.districtCode == _selectedDistrictCode,
             )
             .toList();
+        final panchayats = (config?.panchayats ?? [])
+            .where(
+              (p) =>
+                  _selectedBlockCode == null ||
+                  _selectedBlockCode!.isEmpty ||
+                  p.blockCode == _selectedBlockCode,
+            )
+            .toList();
 
         return Scaffold(
           backgroundColor: isDark
@@ -330,7 +343,13 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
               : const Color(0xFFF4F6F9),
           appBar: AppBar(
             backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
             elevation: 0,
+            leading: IconButton(
+              tooltip: isTamil ? 'பின்னே' : 'Back',
+              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+              onPressed: () => Navigator.pop(context),
+            ),
             title: Text(
               isTamil ? 'CSC ஆய்வு சேர்க்க' : 'Add CSC Inspection',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
@@ -465,6 +484,12 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                     _selectedBlockCode = nextBlocks.isNotEmpty
                                         ? nextBlocks.first.blockCode
                                         : null;
+                                    final nextPanchayats = (config?.panchayats ?? [])
+                                        .where((p) => p.blockCode == _selectedBlockCode)
+                                        .toList();
+                                    _selectedPanchayatCode = nextPanchayats.isNotEmpty
+                                        ? nextPanchayats.first.panchayatCode
+                                        : null;
                                     final nextCscs = cscOptions.where((item) {
                                       if (_selectedDistrictCode != null &&
                                           item.districtCode != null &&
@@ -521,6 +546,12 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                 onChanged: (val) {
                                   setState(() {
                                     _selectedBlockCode = val;
+                                    final nextPanchayats = (config?.panchayats ?? [])
+                                        .where((p) => p.blockCode == val)
+                                        .toList();
+                                    _selectedPanchayatCode = nextPanchayats.isNotEmpty
+                                        ? nextPanchayats.first.panchayatCode
+                                        : null;
                                     final nextCscs = cscOptions.where((item) {
                                       if (_selectedDistrictCode != null &&
                                           item.districtCode != null &&
@@ -538,6 +569,47 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                     _selectedCsc = nextCscs.isNotEmpty
                                         ? nextCscs.first
                                         : null;
+                                  });
+                                },
+                              ),
+                              const SizedBox(height: 12),
+
+                              _buildLabel(
+                                isTamil ? 'ஊராட்சி *' : 'Panchayat Name *',
+                                isDark,
+                              ),
+                              DropdownButtonFormField<String>(
+                                value: panchayats.any(
+                                      (p) =>
+                                          p.panchayatCode ==
+                                          _selectedPanchayatCode,
+                                    )
+                                    ? _selectedPanchayatCode
+                                    : null,
+                                isExpanded: true,
+                                hint: Text(
+                                  isTamil
+                                      ? '-- ஊராட்சி --'
+                                      : '-- Choose Panchayat --',
+                                ),
+                                dropdownColor: isDark
+                                    ? AppColors.darkSurface
+                                    : Colors.white,
+                                decoration: _inputDecoration(isDark),
+                                items: panchayats
+                                    .map(
+                                      (p) => DropdownMenuItem<String>(
+                                        value: p.panchayatCode,
+                                        child: Text(
+                                          p.getName(lang),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (val) {
+                                  setState(() {
+                                    _selectedPanchayatCode = val;
                                   });
                                 },
                               ),
@@ -894,19 +966,14 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                 const SizedBox(height: 18),
                               ],
 
-                              // 3. Inspection Status Dropdown
+                              // 3. Inspection Status Selector
                               _buildLabel(
                                 isTamil ? 'ஆய்வு நிலை *' : 'Inspection Status *',
                                 isDark,
                               ),
-                              DropdownButtonFormField<String>(
-                                value: _inspectionStatus,
-                                isExpanded: true,
-                                dropdownColor: isDark
-                                    ? AppColors.darkSurface
-                                    : Colors.white,
-                                decoration: _inputDecoration(isDark),
-                                items: inspectionStatuses.map((st) {
+                              const SizedBox(height: 6),
+                              InspectionStatusSelector(
+                                options: inspectionStatuses.map((st) {
                                   String label = st.value;
                                   if (isTamil) {
                                     if (st.key == 'cleaned') {
@@ -917,16 +984,18 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                       label = 'சுத்தம் செய்யப்படவில்லை (Not Cleaned)';
                                     }
                                   }
-                                  return DropdownMenuItem<String>(
+                                  return InspectionStatusOption(
                                     value: st.key,
-                                    child: Text(label),
+                                    label: label,
+                                    description: st.description ?? '',
+                                    color: badgeColorFromConfig(st.badgeColor, st.key),
+                                    icon: iconForStatusKey(st.key, st.badgeColor),
                                   );
                                 }).toList(),
-                                onChanged: (val) {
-                                  if (val != null) {
-                                    setState(() => _inspectionStatus = val);
-                                  }
-                                },
+                                selectedValue: _inspectionStatus,
+                                isDark: isDark,
+                                onChanged: (val) =>
+                                    setState(() => _inspectionStatus = val),
                               ),
                               const SizedBox(height: 14),
 
@@ -947,32 +1016,7 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                           isDark,
                                         ),
                                         InkWell(
-                                          onTap: () async {
-                                            final now = DateTime.now();
-                                            final today = DateTime(
-                                              now.year,
-                                              now.month,
-                                              now.day,
-                                            );
-                                            final picked = await showDatePicker(
-                                              context: context,
-                                              initialDate:
-                                                  _inspectionDate.isBefore(
-                                                    today,
-                                                  )
-                                                  ? today
-                                                  : _inspectionDate,
-                                              firstDate: today,
-                                              lastDate: DateTime.now().add(
-                                                const Duration(days: 365),
-                                              ),
-                                            );
-                                            if (picked != null) {
-                                              setState(() {
-                                                _inspectionDate = picked;
-                                              });
-                                            }
-                                          },
+                                          onTap: null,
                                           child: Container(
                                             height: 48,
                                             padding: const EdgeInsets.symmetric(

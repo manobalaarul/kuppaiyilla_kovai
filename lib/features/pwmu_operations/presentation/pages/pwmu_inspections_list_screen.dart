@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/localization/language_bloc/language_bloc.dart';
+import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../../core/widgets/tamil_nadu_gov_emblem.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
 import '../../domain/entities/pwmu_inspection_entity.dart';
@@ -232,29 +233,13 @@ class _PwmuInspectionsListScreenState extends State<PwmuInspectionsListScreen> {
   }
 
   Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'cleaned':
-        return const Color(0xFF16A34A); // Green
-      case 'needs_attention':
-        return const Color(0xFFD97706); // Amber
-      case 'not_cleaned':
-        return const Color(0xFFDC2626); // Red
-      default:
-        return const Color(0xFF64748B); // Slate
-    }
+    final cfg = ConfigBloc.findInspectionStatus(status);
+    return badgeColorFromConfig(cfg?.badgeColor, status);
   }
 
   IconData _getStatusIcon(String status) {
-    switch (status.toLowerCase()) {
-      case 'cleaned':
-        return Icons.check_circle_outline;
-      case 'needs_attention':
-        return Icons.warning_amber_rounded;
-      case 'not_cleaned':
-        return Icons.highlight_off_rounded;
-      default:
-        return Icons.help_outline;
-    }
+    final cfg = ConfigBloc.findInspectionStatus(status);
+    return iconForStatusKey(status, cfg?.badgeColor);
   }
 
   @override
@@ -340,21 +325,21 @@ class _PwmuInspectionsListScreenState extends State<PwmuInspectionsListScreen> {
                   ),
                   actions: [
                     // Switch to PWMU Operations
-                    IconButton(
-                      tooltip: isTamil
-                          ? 'செயல்பாடுகள் பட்டியல்'
-                          : 'PWMU Operations',
-                      icon: const Icon(Icons.recycling_rounded,
-                          color: Colors.white),
-                      onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const PwmuOperationsListScreen(),
-                          ),
-                        );
-                      },
-                    ),
+                    // IconButton(
+                    //   tooltip: isTamil
+                    //       ? 'செயல்பாடுகள் பட்டியல்'
+                    //       : 'PWMU Operations',
+                    //   icon: const Icon(Icons.recycling_rounded,
+                    //       color: Colors.white),
+                    //   onPressed: () {
+                    //     Navigator.pushReplacement(
+                    //       context,
+                    //       MaterialPageRoute(
+                    //         builder: (_) => const PwmuOperationsListScreen(),
+                    //       ),
+                    //     );
+                    //   },
+                    // ),
                     IconButton(
                       tooltip: isTamil ? 'வடிகட்டி' : 'Filter',
                       icon: Icon(
@@ -750,11 +735,16 @@ class _PwmuInspectionsListScreenState extends State<PwmuInspectionsListScreen> {
   }) {
     final statusColor = _getStatusColor(item.inspectionStatus);
     final statusIcon = _getStatusIcon(item.inspectionStatus);
-    final statusLabel = item.isCleaned
-        ? (isTamil ? 'பராமரிக்கப்பட்டது' : 'Cleaned / Maintained')
-        : item.isNeedsAttention
-            ? (isTamil ? 'கவனம் தேவை' : 'Needs Attention')
-            : (isTamil ? 'சுத்தம் இல்லை' : 'Not Cleaned');
+    final cfgStatus = ConfigBloc.findInspectionStatus(item.inspectionStatus);
+    final statusLabel = isTamil
+        ? (item.isCleaned
+            ? 'பராமரிக்கப்பட்டது'
+            : item.isNeedsAttention
+                ? 'கவனம் தேவை'
+                : 'சுத்தம் இல்லை')
+        : (cfgStatus?.value ??
+            item.inspectionStatusLabel ??
+            item.inspectionStatus);
 
     final unit = item.pwmuUnit;
     final officer = item.officer;

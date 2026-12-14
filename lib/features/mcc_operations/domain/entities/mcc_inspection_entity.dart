@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../config/presentation/bloc/config_bloc.dart';
 
 class MccInspectionUnitEntity extends Equatable {
   final int id;
@@ -129,28 +130,27 @@ class MccInspectionEntity extends Equatable {
       inspectionStatus.toLowerCase().trim() == 'not_cleaned';
 
   String get displayStatusLabel {
-    switch (inspectionStatus.toLowerCase().trim()) {
-      case 'cleaned':
-        return 'Cleaned / Maintained';
-      case 'needs_attention':
-        return 'Needs Attention';
-      case 'not_cleaned':
-        return 'Not Cleaned';
-      default:
-        return inspectionStatusLabel ?? inspectionStatus;
+    final cfg = ConfigBloc.findInspectionStatus(inspectionStatus);
+    if (cfg != null && cfg.value.isNotEmpty) return cfg.value;
+    if (inspectionStatusLabel != null && inspectionStatusLabel!.isNotEmpty) {
+      return inspectionStatusLabel!;
     }
+    return inspectionStatus;
   }
 
   String getLocalizedStatusLabel(bool isTamil) {
+    if (!isTamil) return displayStatusLabel;
     switch (inspectionStatus.toLowerCase().trim()) {
       case 'cleaned':
-        return isTamil ? 'சுத்தம் / பராமரிக்கப்பட்டது' : 'Cleaned / Maintained';
+        return 'சுத்தம் செய்யப்பட்டது';
       case 'needs_attention':
-        return isTamil ? 'கவனம் தேவை' : 'Needs Attention';
+        return 'கவனம் தேவை';
       case 'not_cleaned':
-        return isTamil ? 'சுத்தமில்லை' : 'Not Cleaned';
+        return 'சுத்தமில்லை';
+      case 'draft':
+        return 'வரைவு';
       default:
-        return inspectionStatusLabel ?? inspectionStatus;
+        return displayStatusLabel;
     }
   }
 
