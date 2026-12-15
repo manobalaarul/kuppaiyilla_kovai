@@ -253,6 +253,20 @@ class _AddMccInspectionScreenState extends State<AddMccInspectionScreen> {
       return;
     }
 
+    if (!isEditMode && _inspectionPhoto == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isTamil
+                ? 'தயவுசெய்து ஆய்வு புகைப்படத்தை பதிவேற்றவும்'
+                : 'Please capture or upload an inspection photo',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _isSubmitting = true;
     });
@@ -916,7 +930,9 @@ class _AddMccInspectionScreenState extends State<AddMccInspectionScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            isTamil ? 'ஆய்வு புகைப்படம்' : 'Inspection Photo',
+            isTamil
+                ? 'ஆய்வு புகைப்படம் ${isEditMode ? "" : "*"}'
+                : 'Inspection Photo ${isEditMode ? "(Optional)" : "*"}',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,

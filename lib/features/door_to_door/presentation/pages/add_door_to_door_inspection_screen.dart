@@ -1056,8 +1056,8 @@ class _AddDoorToDoorInspectionScreenState
           // 3. Inspection Photo
           _buildFieldLabel(
             isTamil
-                ? 'ஆய்வு புகைப்படம் (Inspection Photo)'
-                : 'Inspection Photo',
+                ? 'ஆய்வு புகைப்படம் (Inspection Photo) ${isEdit ? "" : "*"}'
+                : 'Inspection Photo ${isEdit ? "(Optional)" : "*"}',
             isDark,
           ),
           if (_inspectionPhoto != null)

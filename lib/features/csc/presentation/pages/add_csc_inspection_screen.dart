@@ -6,12 +6,17 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection_container.dart' as di;
 import '../../../../core/localization/language_bloc/language_bloc.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_service.dart';
+import '../../../../core/network/result.dart';
 import '../../../../core/utils/watermarked_camera_helper.dart';
 import '../../../../core/widgets/inspection_status_selector.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../config/data/models/config_model.dart';
 import '../../../config/presentation/bloc/config_bloc.dart';
+import '../../data/models/csc_model.dart';
 import '../../domain/entities/csc_entity.dart';
 import '../bloc/csc_bloc.dart';
 
@@ -65,6 +70,10 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
   String? _inspectionStatus;
   File? _inspectionPhoto;
   final TextEditingController _remarksController = TextEditingController();
+  bool _isLoadingFormData = false;
+  List<CscEntity> _apiCscs = [];
+  List<Map<String, dynamic>> _cscTypes = [];
+  int? _selectedCscTypeId;
 
   static const List<ConfigStatusItem> _fallbackInspectionStatuses = [
     ConfigStatusItem(key: 'cleaned', value: 'Cleaned'),
@@ -95,12 +104,7 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
     _officerController = TextEditingController(text: officerName);
     _inspectionStatus = _fallbackInspectionStatuses.first.key;
 
-    if (widget.allCscs.isEmpty) {
-      final cscBloc = context.read<CscBloc>();
-      if (cscBloc.state.allItems.isEmpty && !cscBloc.state.isLoading) {
-        cscBloc.add(const LoadCscListRequested(refresh: true));
-      }
-    }
+    _loadCreateFormData();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final configBloc = context.read<ConfigBloc>();
@@ -108,6 +112,78 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
         configBloc.add(LoadConfigRequested());
       }
     });
+  }
+
+  Future<void> _loadCreateFormData() async {
+    setState(() => _isLoadingFormData = true);
+    final res = await di.sl<ApiService>().get(ApiEndpoints.cscInspectionCreate);
+    if (!mounted) return;
+    if (res is Success<Map<String, dynamic>>) {
+      final data = res.data['data'] is Map<String, dynamic>
+          ? res.data['data'] as Map<String, dynamic>
+          : res.data;
+      final rawCscs = data['cscs'] is List ? data['cscs'] as List : const [];
+      final parsedCscs = rawCscs
+          .whereType<Map>()
+          .map((e) => CscModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+      final rawTypes =
+          data['csc_types'] is List ? data['csc_types'] as List : const [];
+      final parsedTypes = rawTypes
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+      setState(() {
+        _apiCscs = parsedCscs;
+        _cscTypes = parsedTypes;
+        _isLoadingFormData = false;
+        if (_selectedCsc == null && parsedCscs.isNotEmpty) {
+          final filtered = _filterCscs(parsedCscs);
+          _selectedCsc = filtered.isNotEmpty ? filtered.first : parsedCscs.first;
+          _selectedDistrictCode ??= _selectedCsc?.districtCode;
+          _selectedBlockCode ??= _selectedCsc?.blockCode;
+          _selectedPanchayatCode ??= _selectedCsc?.panchayatCode;
+        }
+      });
+    } else {
+      setState(() => _isLoadingFormData = false);
+      final cscBloc = context.read<CscBloc>();
+      if (cscBloc.state.allItems.isEmpty && !cscBloc.state.isLoading) {
+        cscBloc.add(const LoadCscListRequested(refresh: true));
+      }
+    }
+  }
+
+  List<CscEntity> _filterCscs(List<CscEntity> options) {
+    return options.where((item) {
+      if (_selectedDistrictCode != null &&
+          _selectedDistrictCode!.isNotEmpty &&
+          item.districtCode != null &&
+          item.districtCode!.isNotEmpty &&
+          item.districtCode!.toLowerCase() !=
+              _selectedDistrictCode!.toLowerCase()) {
+        return false;
+      }
+      if (_selectedBlockCode != null &&
+          _selectedBlockCode!.isNotEmpty &&
+          item.blockCode != null &&
+          item.blockCode!.isNotEmpty &&
+          item.blockCode!.toLowerCase() != _selectedBlockCode!.toLowerCase()) {
+        return false;
+      }
+      if (_selectedPanchayatCode != null &&
+          _selectedPanchayatCode!.isNotEmpty &&
+          item.panchayatCode != null &&
+          item.panchayatCode!.isNotEmpty &&
+          item.panchayatCode!.toLowerCase() !=
+              _selectedPanchayatCode!.toLowerCase()) {
+        return false;
+      }
+      if (_selectedCscTypeId != null && item.cscTypeId != _selectedCscTypeId) {
+        return false;
+      }
+      return true;
+    }).toList();
   }
 
   @override
@@ -209,6 +285,16 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
       return;
     }
 
+    if (_inspectionPhoto == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please capture or upload an inspection photo'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
     final dateStr = DateFormat('yyyy-MM-dd').format(_inspectionDate);
     final officer = _officerController.text.trim();
 
@@ -262,7 +348,9 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
       },
       builder: (context, state) {
         final List<CscEntity> cscOptions;
-        if (widget.allCscs.isNotEmpty) {
+        if (_apiCscs.isNotEmpty) {
+          cscOptions = _apiCscs;
+        } else if (widget.allCscs.isNotEmpty) {
           cscOptions = widget.allCscs;
         } else if (state.allItems.isNotEmpty) {
           cscOptions = state.allItems;
@@ -286,23 +374,7 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
           cscOptions = const [];
         }
 
-        final filteredCscOptions = cscOptions.where((item) {
-          if (_selectedDistrictCode != null &&
-              _selectedDistrictCode!.isNotEmpty &&
-              item.districtCode != null &&
-              item.districtCode!.isNotEmpty &&
-              item.districtCode != _selectedDistrictCode) {
-            return false;
-          }
-          if (_selectedBlockCode != null &&
-              _selectedBlockCode!.isNotEmpty &&
-              item.blockCode != null &&
-              item.blockCode!.isNotEmpty &&
-              item.blockCode != _selectedBlockCode) {
-            return false;
-          }
-          return true;
-        }).toList();
+        final filteredCscOptions = _filterCscs(cscOptions);
 
         CscEntity? dropdownCsc;
         if (_selectedCsc != null && filteredCscOptions.isNotEmpty) {
@@ -490,20 +562,7 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                     _selectedPanchayatCode = nextPanchayats.isNotEmpty
                                         ? nextPanchayats.first.panchayatCode
                                         : null;
-                                    final nextCscs = cscOptions.where((item) {
-                                      if (_selectedDistrictCode != null &&
-                                          item.districtCode != null &&
-                                          item.districtCode !=
-                                              _selectedDistrictCode) {
-                                        return false;
-                                      }
-                                      if (_selectedBlockCode != null &&
-                                          item.blockCode != null &&
-                                          item.blockCode != _selectedBlockCode) {
-                                        return false;
-                                      }
-                                      return true;
-                                    }).toList();
+                                    final nextCscs = _filterCscs(cscOptions);
                                     _selectedCsc = nextCscs.isNotEmpty
                                         ? nextCscs.first
                                         : null;
@@ -552,20 +611,7 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                     _selectedPanchayatCode = nextPanchayats.isNotEmpty
                                         ? nextPanchayats.first.panchayatCode
                                         : null;
-                                    final nextCscs = cscOptions.where((item) {
-                                      if (_selectedDistrictCode != null &&
-                                          item.districtCode != null &&
-                                          item.districtCode !=
-                                              _selectedDistrictCode) {
-                                        return false;
-                                      }
-                                      if (_selectedBlockCode != null &&
-                                          item.blockCode != null &&
-                                          item.blockCode != _selectedBlockCode) {
-                                        return false;
-                                      }
-                                      return true;
-                                    }).toList();
+                                    final nextCscs = _filterCscs(cscOptions);
                                     _selectedCsc = nextCscs.isNotEmpty
                                         ? nextCscs.first
                                         : null;
@@ -610,7 +656,94 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                 onChanged: (val) {
                                   setState(() {
                                     _selectedPanchayatCode = val;
+                                    final nextCscs = _filterCscs(cscOptions);
+                                    _selectedCsc = nextCscs.isNotEmpty
+                                        ? nextCscs.first
+                                        : null;
                                   });
+                                },
+                              ),
+                              const SizedBox(height: 12),
+
+                              _buildLabel(
+                                isTamil ? 'CSC வகை' : 'CSC Type',
+                                isDark,
+                              ),
+                              Builder(
+                                builder: (context) {
+                                  final effectiveTypes = _cscTypes.isNotEmpty
+                                      ? _cscTypes
+                                      : const [
+                                          {
+                                            'id': 1,
+                                            'type_name':
+                                                'Community Sanitary Complex',
+                                          },
+                                          {
+                                            'id': 2,
+                                            'type_name': 'Public Toilets',
+                                          },
+                                          {
+                                            'id': 3,
+                                            'type_name':
+                                                'Women’s Sanitary Complexes',
+                                          },
+                                          {
+                                            'id': 4,
+                                            'type_name':
+                                                'Men’s Sanitary Complexes',
+                                          },
+                                        ];
+                                  return DropdownButtonFormField<int?>(
+                                    value: effectiveTypes.any(
+                                          (t) =>
+                                              int.tryParse(
+                                                t['id']?.toString() ?? '',
+                                              ) ==
+                                              _selectedCscTypeId,
+                                        )
+                                        ? _selectedCscTypeId
+                                        : null,
+                                    isExpanded: true,
+                                    dropdownColor: isDark
+                                        ? AppColors.darkSurface
+                                        : Colors.white,
+                                    decoration: _inputDecoration(isDark),
+                                    items: [
+                                      DropdownMenuItem<int?>(
+                                        value: null,
+                                        child: Text(
+                                          isTamil
+                                              ? '-- அனைத்து CSC வகைகள் --'
+                                              : '-- All CSC Types --',
+                                        ),
+                                      ),
+                                      ...effectiveTypes.map((t) {
+                                        final id = int.tryParse(
+                                          t['id']?.toString() ?? '',
+                                        );
+                                        final name =
+                                            (t['type_name'] ?? '').toString();
+                                        return DropdownMenuItem<int?>(
+                                          value: id,
+                                          child: Text(
+                                            name,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        );
+                                      }),
+                                    ],
+                                    onChanged: (val) {
+                                      setState(() {
+                                        _selectedCscTypeId = val;
+                                        final nextCscs =
+                                            _filterCscs(cscOptions);
+                                        _selectedCsc = nextCscs.isNotEmpty
+                                            ? nextCscs.first
+                                            : null;
+                                      });
+                                    },
+                                  );
                                 },
                               ),
                               const SizedBox(height: 12),
@@ -642,12 +775,17 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                       : Colors.white,
                                   decoration: _inputDecoration(isDark),
                                   items: filteredCscOptions.map((item) {
+                                    final label =
+                                        (item.displayName != null &&
+                                                item.displayName!.isNotEmpty)
+                                            ? item.displayName!
+                                            : (item.cscCode.isNotEmpty
+                                                ? '${item.cscCode} - ${item.cscName}'
+                                                : item.cscName);
                                     return DropdownMenuItem<CscEntity>(
                                       value: item,
                                       child: Text(
-                                        item.cscCode.isNotEmpty
-                                            ? '${item.cscCode} - ${item.cscName}'
-                                            : item.cscName,
+                                        label,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     );
@@ -676,7 +814,7 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                     style: const TextStyle(fontSize: 13),
                                   ),
                                 ),
-                              ] else if (state.isLoading) ...[
+                              ] else if (_isLoadingFormData || state.isLoading) ...[
                                 Container(
                                   height: 48,
                                   padding: const EdgeInsets.symmetric(
@@ -804,167 +942,6 @@ class _AddCscInspectionScreenState extends State<AddCscInspectionScreen> {
                                 ),
                               ],
                               const SizedBox(height: 16),
-
-                              // 2. Recorded Cleaning Details Box
-                              if (csc != null) ...[
-                                Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? const Color(0xFF1E293B)
-                                        : const Color(0xFFF8FAFC),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: isDark
-                                          ? const Color(0xFF334155)
-                                          : const Color(0xFFE2E8F0),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        isTamil
-                                            ? 'பதிவுசெய்யப்பட்ட துப்புரவு விவரங்கள்'
-                                            : 'Recorded Cleaning Details',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                          color: isDark
-                                              ? Colors.white
-                                              : const Color(0xFF1E293B),
-                                        ),
-                                      ),
-                                      const Divider(height: 18),
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  isTamil
-                                                      ? 'துப்புரவு பணியாளர்:'
-                                                      : 'Cleaning Worker:',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: isDark
-                                                        ? Colors.white60
-                                                        : Colors.grey[600],
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  csc.inchargeName?.isNotEmpty == true
-                                                      ? csc.inchargeName!
-                                                      : (csc.workerId != null
-                                                          ? 'Worker #${csc.workerId}'
-                                                          : 'N/A'),
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  isTamil
-                                                      ? 'துப்புரவு தேதி:'
-                                                      : 'Cleaning Date:',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: isDark
-                                                        ? Colors.white60
-                                                        : Colors.grey[600],
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  csc.inspectionDate != null
-                                                      ? DateFormat('dd-MM-yyyy')
-                                                          .format(
-                                                              csc.inspectionDate!)
-                                                      : 'N/A',
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 14),
-
-                                      // Photos Row
-                                      SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Row(
-                                          children: [
-                                            if (csc.photoBefore?.isNotEmpty ==
-                                                true)
-                                              _buildPhotoThumbnail(
-                                                title: isTamil
-                                                    ? 'முன் புகைப்படம்'
-                                                    : 'Before cleaning photo',
-                                                url: csc.photoBefore!,
-                                                isDark: isDark,
-                                              ),
-                                            if (csc.photoAfter?.isNotEmpty ==
-                                                true) ...[
-                                              const SizedBox(width: 12),
-                                              _buildPhotoThumbnail(
-                                                title: isTamil
-                                                    ? 'பின் புகைப்படம்'
-                                                    : 'After cleaning photo',
-                                                url: csc.photoAfter!,
-                                                isDark: isDark,
-                                              ),
-                                            ],
-                                            if (csc.photoComplete?.isNotEmpty ==
-                                                true) ...[
-                                              const SizedBox(width: 12),
-                                              _buildPhotoThumbnail(
-                                                title: isTamil
-                                                    ? 'முடிந்த புகைப்படம்'
-                                                    : 'Complete cleaning photo',
-                                                url: csc.photoComplete!,
-                                                isDark: isDark,
-                                              ),
-                                            ],
-                                            if ((csc.photoBefore?.isEmpty ?? true) &&
-                                                (csc.photoAfter?.isEmpty ?? true) &&
-                                                (csc.photoComplete?.isEmpty ?? true))
-                                              Text(
-                                                isTamil
-                                                    ? 'புகைப்படங்கள் இல்லை'
-                                                    : 'No cleaning photos recorded',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: isDark
-                                                      ? Colors.white38
-                                                      : Colors.grey[500],
-                                                  fontStyle: FontStyle.italic,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 18),
-                              ],
 
                               // 3. Inspection Status Selector
                               _buildLabel(

@@ -8,6 +8,12 @@ class CscEntity extends Equatable {
   final String cscName;
   final String? districtCode;
   final String? blockCode;
+  final String? panchayatCode;
+  final String? blockName;
+  final String? panchayatName;
+  final String? displayName;
+  final int? cscTypeId;
+  final String? cscType;
   final String? address;
   final String? inchargeName;
   final String? inchargePhone;
@@ -30,6 +36,12 @@ class CscEntity extends Equatable {
     required this.cscName,
     this.districtCode,
     this.blockCode,
+    this.panchayatCode,
+    this.blockName,
+    this.panchayatName,
+    this.displayName,
+    this.cscTypeId,
+    this.cscType,
     this.address,
     this.inchargeName,
     this.inchargePhone,
@@ -54,6 +66,12 @@ class CscEntity extends Equatable {
     cscName,
     districtCode,
     blockCode,
+    panchayatCode,
+    blockName,
+    panchayatName,
+    displayName,
+    cscTypeId,
+    cscType,
     address,
     inchargeName,
     inchargePhone,
