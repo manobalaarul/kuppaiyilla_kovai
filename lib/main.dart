@@ -6,6 +6,7 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 import 'core/di/injection_container.dart' as di;
 import 'core/localization/language_bloc/language_bloc.dart';
 import 'core/network/network_info.dart';
+import 'core/services/app_update_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_bloc/theme_bloc.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
@@ -88,17 +89,28 @@ class CleaningProgressApp extends StatefulWidget {
   State<CleaningProgressApp> createState() => _CleaningProgressAppState();
 }
 
-class _CleaningProgressAppState extends State<CleaningProgressApp> {
+class _CleaningProgressAppState extends State<CleaningProgressApp>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       NetworkInfo.startMonitoring();
+      AppUpdateService.checkForMandatoryUpdate();
     });
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      AppUpdateService.checkForMandatoryUpdate();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     NetworkInfo.stopMonitoring();
     super.dispose();
   }
